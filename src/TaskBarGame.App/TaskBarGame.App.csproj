@@ -10,7 +10,7 @@
     <AssemblyName>TaskBarGame</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- The Harvest Edition's version. Releases set it from the version you type (see .github/workflows/release.yml). -->
+    <!-- The Harvest Edition's version. Changing it on harvest-edition publishes a new release with the exe (see .github/workflows/release.yml). -->
     <Version>0.2.0</Version>
     <!-- Lets the project build on Linux/macOS too (for CI). It still only runs on Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>

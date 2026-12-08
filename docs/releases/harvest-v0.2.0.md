@@ -21,6 +21,15 @@ Windows may say "Windows protected your PC" because the game isn't signed yet: c
 - Two new top crops, **Wild Rose** and **Nether Wart**, at Garden Levels 16 and 17.
 - **Rare finds**: a tiny chance per crop of something rare, collected in an album for lasting bonuses.
 
+## Fishing
+
+- Click the rod button (or open the **Fishing** tab) to send the farmer fishing from a pontoon on
+  **Willow Lake**, or buy a boat trip to **Driftwood Cove**.
+- **Fishing levels** up to 50, with Fishing Speed, Treasure Chance and Double Catch.
+- **Rods**, **fishing armour** and **bait** to craft, and **Rusty Rowan**, who trades the junk you fish up
+  for bait, treasure and clothes.
+- A **collection** for every fish, and a list of what's biting at your level.
+
 ## Quality of life
 
 - Click and drag along the row to farm by hand.

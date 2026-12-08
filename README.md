@@ -450,15 +450,21 @@ Harvest Edition releases are tagged `harvest-v<version>` (for example `harvest-v
 mix with the original edition's `v0.1.0` releases. They're also never marked as the repo's "latest"
 release, so the original edition's download links on `main` keep working.
 
+Releases are automatic: when a new version lands on `harvest-edition`, GitHub builds the game and
+publishes the release with the exe attached.
+
 1. Set the new version in `src/TaskBarGame.App/TaskBarGame.App.csproj` (`<Version>`).
-2. Write the release notes in `docs/releases/harvest-v<version>.md` (copy the previous one).
-3. On GitHub, open **Actions → Release (Harvest Edition) → Run workflow**, pick the branch to release
-   (for example `harvest-edition`), type the version (for example `0.2.0`) and click **Run workflow**.
+2. Write the release notes in `docs/releases/harvest-v<version>.md` (copy the previous one). Without
+   them, GitHub writes notes from the merged pull requests.
+3. Push to `harvest-edition` or merge the pull request into it. If there's no `harvest-v<version>`
+   release yet, the **Release (Harvest Edition)** workflow makes one. Pushes that don't change the
+   version are skipped.
 
 About two minutes later the release has three files: `TaskBarGame-HarvestEdition.exe`, a zipped copy,
 and `TaskBarGame-HarvestEdition.exe.sha256` (the checksum the game checks updates against). Copies of
-the game that are already installed find it by themselves (see [Updates](#updates)). Pushing a
-`harvest-v0.2.0` tag also works.
+the game that are already installed find it by themselves (see [Updates](#updates)). You can also
+release by hand: **Actions → Release (Harvest Edition) → Run workflow** (leave the version empty to use
+the csproj's), or push a `harvest-v0.2.0` tag.
 
 To try updating without publishing anything, set the `TBG_UPDATE_FEED` environment variable to the
 address of a file shaped like GitHub's
