@@ -59,7 +59,7 @@ public static class PestItems
     public static readonly FishingItemDef MoleClaw = Loot("moleclaw", "Mole Claw", 60, "moleclaw", "#E8C8A0", "From moles. Makes big pet treats.");
     public static readonly FishingItemDef LocustWing = Loot("locustwing", "Locust Wing", 60, "locustwing", "#C4F09A", "From locusts. Makes big pet treats.");
     public static readonly FishingItemDef BlackFeather = Loot("blackfeather", "Black Feather", 80, "blackfeather", "#8A8AC0", "From crows. Makes big pet treats.");
-    public static readonly FishingItemDef GoldenShell = Loot("goldenshell", "Golden Shell", 25_000, "beetleshell", "#F2C230", "From the rare Golden Beetle. Makes a Golden Treat, or sells for a lot.");
+    public static readonly FishingItemDef GoldenShell = Loot("goldenshell", "Golden Shell", 25_000, "goldenshell", "#F2C230", "From the rare Golden Beetle. Makes a Golden Treat, or sells for a lot.");
 
     public static readonly FishingItemDef PetTreat = Treat("pettreat", "Pet Treat", 200, "#E07A8A", "Feed it to a pet: +10,000 pet XP.");
     public static readonly FishingItemDef BigPetTreat = Treat("bigpettreat", "Big Pet Treat", 1_500, "#59C7EE", "Feed it to a pet: +50,000 pet XP.");

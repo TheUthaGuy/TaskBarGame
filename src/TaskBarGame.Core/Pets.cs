@@ -104,7 +104,7 @@ public sealed class PetsState
                 Owned.Remove(id);
                 continue;
             }
-            pet.Xp = double.IsFinite(pet.Xp) ? Math.Clamp(pet.Xp, 0, Pets.TotalXpFor(Pets.MaxLevel)) : 0;
+            pet.Xp = double.IsFinite(pet.Xp) ? Math.Clamp(pet.Xp, 0, Pets.MaxXp(Pets.Find(id)!)) : 0;
         }
         if (Pets.Find(Farming) is not { Skill: PetSkill.Farming } || !Owned.ContainsKey(Farming!)) Farming = null;
         if (Pets.Find(Fishing) is not { Skill: PetSkill.Fishing } || !Owned.ContainsKey(Fishing!)) Fishing = null;
@@ -189,22 +189,37 @@ public static class Pets
 
     public static IEnumerable<PetDef> For(PetSkill skill) => All.Where(p => p.Skill == skill);
 
-    /// <summary>Total XP for a level: 300 × (level - 1)². Level 30 is about 250,000 XP.</summary>
-    public static double TotalXpFor(int level) => 300.0 * (level - 1) * (level - 1);
+    /// <summary>Rarer pets need more XP to level up: x1 for common up to x4 for legendary.</summary>
+    public static double XpScale(Rarity rarity) => rarity switch
+    {
+        Rarity.Common => 1,
+        Rarity.Uncommon => 1.5,
+        Rarity.Rare => 2,
+        Rarity.Epic => 3,
+        _ => 4,
+    };
 
-    public static int LevelForXp(double xp)
+    /// <summary>
+    /// Total XP for a level: 300 × (level - 1)², times <see cref="XpScale"/>. Level 30 is about
+    /// 250,000 XP for a common pet and 1,000,000 for a legendary one.
+    /// </summary>
+    public static double TotalXpFor(PetDef pet, int level) => 300.0 * (level - 1) * (level - 1) * XpScale(pet.Rarity);
+
+    public static double MaxXp(PetDef pet) => TotalXpFor(pet, MaxLevel);
+
+    public static int LevelForXp(PetDef pet, double xp)
     {
         int level = 1;
-        while (level < MaxLevel && xp >= TotalXpFor(level + 1)) level++;
+        while (level < MaxLevel && xp >= TotalXpFor(pet, level + 1)) level++;
         return level;
     }
 
     /// <summary>0..1 of the way to the next level (1 at the max level).</summary>
-    public static double ProgressToNext(double xp)
+    public static double ProgressToNext(PetDef pet, double xp)
     {
-        int level = LevelForXp(xp);
+        int level = LevelForXp(pet, xp);
         if (level >= MaxLevel) return 1;
-        double from = TotalXpFor(level), to = TotalXpFor(level + 1);
+        double from = TotalXpFor(pet, level), to = TotalXpFor(pet, level + 1);
         return Math.Clamp((xp - from) / (to - from), 0, 1);
     }
 
@@ -255,7 +270,7 @@ public sealed partial class GameEngine
 
     public PetState? PetState(PetDef pet) => State.Pets.Owned.GetValueOrDefault(pet.Id);
 
-    public int PetLevel(PetDef pet) => PetState(pet) is { } state ? Pets.LevelForXp(state.Xp) : 0;
+    public int PetLevel(PetDef pet) => PetState(pet) is { } state ? Pets.LevelForXp(pet, state.Xp) : 0;
 
     /// <summary>The pet that's out for a skill, or null.</summary>
     public PetDef? ActivePet(PetSkill skill) =>
@@ -302,9 +317,9 @@ public sealed partial class GameEngine
     private void AddPetXp(PetDef pet, double xp)
     {
         var state = PetState(pet)!;
-        int before = Pets.LevelForXp(state.Xp);
-        state.Xp = Math.Min(state.Xp + xp, Pets.TotalXpFor(Pets.MaxLevel));
-        int after = Pets.LevelForXp(state.Xp);
+        int before = Pets.LevelForXp(pet, state.Xp);
+        state.Xp = Math.Min(state.Xp + xp, Pets.MaxXp(pet));
+        int after = Pets.LevelForXp(pet, state.Xp);
         if (after > before && !_quiet) PetLeveledUp?.Invoke(new PetLevelUp(pet, before, after));
     }
 
@@ -392,7 +407,7 @@ public sealed partial class GameEngine
             return 0;
         }
         // Don't waste treats past the max level.
-        double needed = Pets.TotalXpFor(Pets.MaxLevel) - PetState(pet)!.Xp;
+        double needed = Pets.MaxXp(pet) - PetState(pet)!.Xp;
         long useful = (long)Math.Ceiling(needed / xpEach);
         long eaten = Math.Min(Math.Min(count, have), useful);
         AddItem(Items.Get(treatId), -eaten);

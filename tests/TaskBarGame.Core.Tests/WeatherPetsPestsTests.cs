@@ -128,9 +128,14 @@ public class PetTests
         var mouse = Pets.Find("mouse")!;
         Assert.Equal(5, Pets.FarmingBonus(mouse, 1).Fortune);
         Assert.Equal(20, Pets.FarmingBonus(mouse, Pets.MaxLevel).Fortune);
-        Assert.Equal(1, Pets.LevelForXp(0));
-        Assert.Equal(Pets.MaxLevel, Pets.LevelForXp(Pets.TotalXpFor(Pets.MaxLevel)));
-        Assert.Equal(2, Pets.LevelForXp(300));
+        Assert.Equal(1, Pets.LevelForXp(mouse, 0));
+        Assert.Equal(Pets.MaxLevel, Pets.LevelForXp(mouse, Pets.MaxXp(mouse)));
+        Assert.Equal(2, Pets.LevelForXp(mouse, 300));
+
+        // Rarer pets take longer to level: a legendary needs four times the XP of a common one.
+        var owl = Pets.Find("owl")!;
+        Assert.Equal(4 * Pets.MaxXp(mouse), Pets.MaxXp(owl));
+        Assert.Equal(1, Pets.LevelForXp(owl, 300));
     }
 
     [Fact]
@@ -397,7 +402,7 @@ public class PestTests
     {
         var engine = Grown(new FixedRandom(0.99));
         engine.GivePet(Pets.Find("hedgehog")!);
-        engine.State.Pets.Owned["hedgehog"].Xp = Pets.TotalXpFor(Pets.MaxLevel);
+        engine.State.Pets.Owned["hedgehog"].Xp = Pets.MaxXp(Pets.Find("hedgehog")!);
         engine.AddPest("slug", 0);
         Assert.Equal(4, engine.SquashPest(0, byHand: true)!.Loot); // double by hand, double again for the hedgehog
     }
@@ -436,5 +441,26 @@ public class PestTests
         state.Field.Pests.Add(new PestOnField { Tile = 2, PestId = "dragon" });
         state.Normalize();
         Assert.Single(state.Field.Pests);
+    }
+}
+
+public class PestLevelUpTests
+{
+    [Fact]
+    public void A_pest_squashed_while_away_never_pays_a_level_up_twice()
+    {
+        // Every roll lucky: each crop broken brings a pest, squashed straight away while the game is closed.
+        var engine = new GameEngine(GameState.CreateNew(), new FixedRandom(0.0));
+        engine.State.GardenXp = GardenProgression.TotalXpFor(5);
+        engine.SetWeather(WeatherKind.Clear, 3600);
+        int start = engine.FarmingLevel;
+
+        var report = engine.ApplyOfflineProgress(TimeSpan.FromMinutes(30));
+
+        Assert.True(report.PestsSquashed > 0);
+        Assert.True(engine.FarmingLevel > start + 1);
+        long expected = 0;
+        for (int level = start + 1; level <= engine.FarmingLevel; level++) expected += (long)level * FarmingSkill.CoinRewardPerLevel;
+        Assert.Equal(expected, engine.State.Coins); // level-up coins are the only coins earned here
     }
 }

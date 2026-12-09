@@ -649,7 +649,6 @@ public sealed partial class GameEngine
         if (tool.Tier > 0) tool.Breaks++;
         RollRareFind(tile);
         RollPet(PetSource.Crops, tile, crop);
-        RollPest(tile);
 
         int tierAfter = GetCollectionTier(crop);
         long gardenXp = GardenProgression.XpPerBreak;
@@ -672,6 +671,9 @@ public sealed partial class GameEngine
 
         if (FarmingLevel > farmingBefore) OnFarmingLevelUp(farmingBefore, FarmingLevel);
         if (GardenLevel > gardenBefore) OnGardenLevelUp(gardenBefore, GardenLevel);
+
+        // Last, so a pest squashed straight away (while the game was closed) levels up on its own.
+        RollPest(tile);
         return result;
     }
 
