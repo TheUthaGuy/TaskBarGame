@@ -344,7 +344,7 @@ public partial class StripWindow
         if (weather.Kind is WeatherKind.Fog or WeatherKind.Thunderstorm or WeatherKind.Rainbow)
         {
             QueueToast($"{weather.Name.ToUpperInvariant()}!", $"{weather.Description} {Capitalise(weather.DescribeEffects())} "
-                + $"for about {Format.Duration(Engine.WeatherSecondsLeft)}.",
+                + $"Lasts about {Format.Duration(Engine.WeatherSecondsLeft)}.",
                 Format.Brush(weather.ColorHex), 7, PopupKind.Weather, ("See the weather", () => OpenPanelOn("PetsTab")));
         }
         else if (_expanded && !_hiddenForFullscreen && Settings.ShowFloatingText)

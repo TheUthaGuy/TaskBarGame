@@ -179,6 +179,57 @@ up something rare, with a pop-up and a burst of gold sparkles. The first of each
 | Star Fragment | 1 in 150,000 | +10 Harvest Fortune | 100,000 |
 | Crystal Acorn | 1 in 400,000 | +5% Farming Speed and +5% Farming XP | 250,000 |
 
+### Weather, pets and pests
+
+**Weather** changes every 10 to 20 minutes, at the field and on the lakes alike. Its little picture sits
+next to your levels on the strip (hover over it for the forecast), and you can see it fall: rain, gusts of
+wind, drifting fog, lightning, and now and then a rainbow. None of it is a penalty, and a pop-up warns you
+when a storm or a rainbow is on its way.
+
+| Weather | Share of the time | While it lasts |
+|---|---|---|
+| Clear skies | about 45% | Nothing special |
+| Rain | about 28% | +20 Harvest Fortune, +15 Fishing Speed, pests 2x as often |
+| Windy | about 13% | +10% Farming Speed, +1% Treasure Chance |
+| Fog | about 9% | +15% Farming XP, +5 Fishing Speed, the **Ghostfish** and **Lanternfish** bite |
+| Thunderstorm | about 4% | +40 Harvest Fortune, +3% Treasure Chance, pests 3x as often, the **Storm Eel** bites |
+| Rainbow | about 1% (5 minutes, every 7 hours or so) | Rare finds and pets 3x as likely, +25 Harvest Fortune, the **Rainbow Trout** bites |
+
+**Pets** are rare drops. Farming pets drop from breaking crops (some only from certain crops), fishing pets
+from catches (some only on one lake, or in one kind of weather). One farming pet and one fishing pet can be
+out at a time: they follow the farmer along the row (or sit on the pontoon) and give a bonus that starts at
+a quarter of its full size and grows as the pet levels up to 30 from the XP you earn. Finding one again
+gives it a big chunk of XP. Everything is on the new **Pets** tab.
+
+| Pet | Rarity | Drops from | Bonus at level 30 |
+|---|---|---|---|
+| Field Mouse | Common | Any crop, 1 in 12,000 | +20 Harvest Fortune |
+| Rabbit | Uncommon | Carrots, 1 in 20,000 | +10 Harvest Fortune, +10% Farming Speed |
+| Bee | Rare | Pumpkins or Melons, 1 in 30,000 | +10 Harvest Fortune, +15% Farming XP |
+| Hedgehog | Rare | Squashing pests, 1 in 60 | +15 Harvest Fortune, double loot from pests |
+| Golden Hen | Epic | Any crop, 1 in 150,000 | +20 Harvest Fortune, +15% Market sell price |
+| Harvest Owl | Legendary | Any crop, 1 in 400,000 | +40 Harvest Fortune, +5% Farming Speed, rare finds and farming pets 1.5x as likely |
+| Frog | Common | Willow Lake, 1 in 300 | +15 Fishing Speed |
+| Duck | Uncommon | Any lake, 1 in 800 | +5 Fishing Speed, +8% Double Catch |
+| Hermit Crab | Rare | Driftwood Cove, 1 in 1,500 | +1.5% Treasure Chance, +5% Double Catch |
+| Otter | Rare | Any lake in the rain, 1 in 600 | +25 Fishing Speed, +1% Treasure Chance |
+| Pelican | Epic | Any lake, 1 in 6,000 | +20 Fishing Speed, +1% Treasure Chance, +10% Double Catch |
+| Storm Petrel | Legendary | Any lake in a thunderstorm, 1 in 800 | +30 Fishing Speed, +3% Treasure Chance, +10% Double Catch |
+
+**Pests** turn up on the field from Garden Level 2: about one every 10 minutes, more in the rain and in
+storms. A pest sits on a crop so it can't be broken, and the row loses 15 Harvest Fortune while it's there.
+**Click a pest to squash it for double loot**; otherwise the farmer squashes it on their way past once it's
+been there a minute. Slugs, beetles, moles, locusts and crows each drop their own loot, and the rare
+**Golden Beetle** (most likely in a storm) drops a Golden Shell worth 25,000 coins. At the **treat bench**
+on the Pets tab, pest loot makes **pet treats** (+10,000 to +200,000 pet XP) to level up any pet you own.
+
+![A thunderstorm over the field: rain, a pest on a crop, and the farmer's pet mouse trotting behind](docs/screenshots/strip-storm.png)
+
+<p>
+  <img src="docs/screenshots/panel-pets.png" width="48%" alt="Pets tab: the weather, the forecast and the weather guide">
+  <img src="docs/screenshots/panel-pets-middle.png" width="48%" alt="Pets tab: farming and fishing pets with their levels and bonuses">
+</p>
+
 ### Visitors
 
 From **Garden Level 2**, visitors come to the garden: a new one every 15 minutes (also while the game is
@@ -484,9 +535,9 @@ docs/screenshots/         The pictures in this README.
 ## Coming next
 
 - **Sea creatures** to fish up and fight, and the Leviathan Rod.
-- **More islands**, fishing pets and fishing accessories.
+- **More islands** and fishing accessories.
 - **Auction house:** buy and sell tools, armour and talismans.
-- **Pests**, **farming contests** and more for the garden.
+- **Farming contests** and more for the garden.
 - **More skills:** combat, mining, foraging and more.
 
 ## Download

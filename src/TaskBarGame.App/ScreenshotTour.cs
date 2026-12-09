@@ -177,8 +177,10 @@ internal sealed class ScreenshotTour
         _host.Engine.SetWeather(WeatherKind.Thunderstorm, 10 * 60);
         await Wait(1.5);
         SaveStrip("strip-storm.png");
+        // Let the storm's toast and then the rainbow's own toast finish, so the arch is in full view.
+        await Wait(7.5);
         _host.Engine.SetWeather(WeatherKind.Rainbow, 5 * 60);
-        await Wait(1.5);
+        await Wait(8);
         SaveStrip("strip-rainbow.png");
         _host.Engine.SetWeather(WeatherKind.Rain, 9 * 60);
 
