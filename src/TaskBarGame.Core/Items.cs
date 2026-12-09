@@ -25,6 +25,12 @@ public enum ItemKind
 
     /// <summary>Bait: one is used up on every catch while it's chosen.</summary>
     Bait,
+
+    /// <summary>Something a pest drops when it's squashed.</summary>
+    PestLoot,
+
+    /// <summary>A treat that gives a pet XP.</summary>
+    PetTreat,
 }
 
 /// <summary>
@@ -136,6 +142,8 @@ public static class Items
         }
         foreach (var fishing in FishingItems.All)
             Add(ItemDef.ForFishing(fishing));
+        foreach (var pest in PestItems.All)
+            Add(ItemDef.ForFishing(pest));
     }
 
     private static void Add(ItemDef item)
@@ -153,8 +161,11 @@ public static class Items
     /// <summary>Just the crop items (plain, packed and dense).</summary>
     public static IEnumerable<ItemDef> CropItems => InOrder.Where(i => i.IsCrop);
 
-    /// <summary>Just the fishing items.</summary>
-    public static IEnumerable<ItemDef> FishingItemDefs => InOrder.Where(i => !i.IsCrop);
+    /// <summary>Just the fishing items (not pest loot or pet treats).</summary>
+    public static IEnumerable<ItemDef> FishingItemDefs => InOrder.Where(i => !i.IsCrop && i.Kind is not (ItemKind.PestLoot or ItemKind.PetTreat));
+
+    /// <summary>Pest loot and pet treats.</summary>
+    public static IEnumerable<ItemDef> PestItemDefs => InOrder.Where(i => i.Kind is ItemKind.PestLoot or ItemKind.PetTreat);
 
     public static ItemDef Raw(CropDef crop) => ById[crop.Id];
     public static ItemDef Packed(CropDef crop) => ById["packed_" + crop.Id];

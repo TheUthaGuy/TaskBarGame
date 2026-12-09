@@ -164,7 +164,7 @@ public class FishingTests
         Assert.Equal(100 - low.TreasureChance, chances.Sum(c => c.Percent), 6);
 
         var high = AtWillowLake(new FixedRandom(0.99999), fishingLevel: 20);
-        Assert.All(high.BiteChances(Places.WillowLake), c => Assert.True(c.Unlocked));
+        Assert.All(high.BiteChances(Places.WillowLake).Where(c => c.Entry.Weather is null), c => Assert.True(c.Unlocked));
         Assert.Equal(FishingItems.GoldenCarp.Id, high.Catch()!.Item.Id); // the last one in the list
     }
 
@@ -176,7 +176,8 @@ public class FishingTests
         Assert.True(result.Treasure);
         Assert.Equal(ItemKind.Treasure, result.Item.Kind);
         Assert.Equal(1, engine.State.Fishing.Treasures);
-        Assert.Equal(GameEngine.BaseTreasureChance + Rods.Bonus(1).Treasure, engine.TreasureChance);
+        // The luckiest roll also drops a pet, which can add Treasure Chance of its own.
+        Assert.Equal(GameEngine.BaseTreasureChance + Rods.Bonus(1).Treasure + engine.PetFishingBonus.Treasure, engine.TreasureChance, 6);
     }
 
     [Fact]
@@ -364,6 +365,7 @@ public class FishingTests
     public void While_the_game_is_closed_the_farmer_keeps_fishing_at_half_speed_and_the_field_just_grows()
     {
         var engine = AtWillowLake(new FixedRandom(0.99));
+        engine.SetWeather(WeatherKind.Clear, seconds: 2 * 3600); // no change in the weather to speed things up
         double cycle = engine.CatchCycleSeconds;
 
         var report = engine.ApplyOfflineProgress(TimeSpan.FromHours(1));
@@ -467,7 +469,8 @@ public class FishingTests
     [Fact]
     public void Every_fish_has_a_collection_and_rarer_fish_need_fewer()
     {
-        Assert.Equal(FishingItems.All.Count(i => i.Kind == ItemKind.Fish), FishCollections.Fish.Count);
+        // Weather fish are too rare for a collection: they're trophies in the catch log.
+        Assert.Equal(FishingItems.All.Count(i => i.Kind == ItemKind.Fish && !Places.IsWeatherOnly(i.Id)), FishCollections.Fish.Count);
         Assert.DoesNotContain(FishCollections.Fish, f => f.Kind != ItemKind.Fish);
         foreach (var fish in FishCollections.Fish)
         {

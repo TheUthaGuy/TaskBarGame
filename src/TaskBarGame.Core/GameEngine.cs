@@ -49,6 +49,15 @@ public sealed class OfflineReport
     /// <summary>The bait that ran out while away, or null.</summary>
     public string? BaitRanOut { get; set; }
 
+    /// <summary>Pests the farmer squashed while away.</summary>
+    public long PestsSquashed { get; set; }
+
+    /// <summary>Pets that dropped while away (by name; duplicates more than once).</summary>
+    public List<string> PetsFound { get; } = new();
+
+    /// <summary>How many times the weather changed while away.</summary>
+    public int WeatherChanges { get; set; }
+
     public bool IsEmpty => Breaks == 0 && Catches == 0;
 }
 
@@ -172,8 +181,8 @@ public sealed partial class GameEngine
         }
     }
 
-    /// <summary>Equipment plus the garden (Composter upgrades and running boosts).</summary>
-    public StatBonus TotalBonus => EquipmentBonus + GardenBonus + RareFindsBonus;
+    /// <summary>Equipment plus the garden (Composter upgrades and running boosts), rare finds, the weather and your farming pet.</summary>
+    public StatBonus TotalBonus => EquipmentBonus + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune);
 
     public int SpeedPercent => TotalBonus.Speed;
     public int SellPercent => TotalBonus.Sell;
@@ -210,12 +219,17 @@ public sealed partial class GameEngine
             sources.Add(new StatSource($"{boost.Name} ({Math.Ceiling(left / 60):0}m left)", boost.Bonus.Fortune));
         foreach (var find in RareFinds.All.Where(f => f.Bonus.Fortune != 0 && RareFind(f).Found > 0))
             sources.Add(new StatSource($"{find.Name} (rare find)", find.Bonus.Fortune));
+        sources.Add(new StatSource($"{Weather.Name} (weather, {Math.Ceiling(WeatherSecondsLeft / 60):0}m left)", Weather.Farming.Fortune));
+        if (ActivePet(PetSkill.Farming) is { } pet)
+            sources.Add(new StatSource($"{pet.Name}, level {PetLevel(pet)} (pet)", PetFarmingBonus.Fortune));
+        int pests = State.Field.Pests.Count;
+        sources.Add(new StatSource($"{pests} pest{(pests == 1 ? "" : "s")} on the field", PestFortune));
         if (handBreak) sources.Add(new StatSource("Breaking it yourself", HandBreakFortuneBonus));
         return sources.Where(s => s.Amount != 0).ToList();
     }
 
     public double ExpectedDrops(CropDef crop, bool handBreak) =>
-        crop.DropsPerBreak * (1 + GetFortune(crop, handBreak) / 100.0);
+        crop.DropsPerBreak * (1 + Math.Max(0, GetFortune(crop, handBreak)) / 100.0);
 
     // ================================================================= growing & breaking
 
@@ -228,6 +242,8 @@ public sealed partial class GameEngine
         VisitorTick(seconds);
         CompostTick(seconds);
         BoostTick(seconds);
+        WeatherTick(seconds);
+        PestTick(seconds);
     }
 
     private void GrowCrops(double seconds)
@@ -238,10 +254,10 @@ public sealed partial class GameEngine
             if (tiles[i] < full) tiles[i] = Math.Min(full, tiles[i] + seconds);
     }
 
-    /// <summary>Breaks a grown crop in the row. It starts growing back straight away.</summary>
+    /// <summary>Breaks a grown crop in the row (not one with a pest on it). It starts growing back straight away.</summary>
     public BreakResult? Break(int tile, bool handBreak)
     {
-        if (!IsGrown(tile)) return null;
+        if (!IsGrown(tile) || PestAt(tile) is not null) return null;
         State.Field.Tiles[tile] = 0;
         return BreakInternal(tile, handBreak);
     }
@@ -263,6 +279,8 @@ public sealed partial class GameEngine
 
         State.Field.CropId = crop.Id;
         for (int i = 0; i < State.Field.Tiles.Count; i++) State.Field.Tiles[i] = 0;
+        // Replanting the row clears the pests out: they go with the old crop.
+        State.Field.Pests.Clear();
         RaiseChanged();
         return true;
     }
@@ -488,6 +506,8 @@ public sealed partial class GameEngine
             report.Counted = TimeSpan.FromSeconds(seconds);
             long compostBefore = State.Garden.Compost;
             long rareBefore = State.RareFinds.Values.Sum(f => f.Found);
+            long pestsBefore = State.PestsSquashed.Values.Sum();
+            var petsBefore = Pets.All.ToDictionary(p => p.Id, p => PetState(p)?.Found ?? 0);
             _quiet = true;
             try
             {
@@ -506,11 +526,16 @@ public sealed partial class GameEngine
                 finally { _quiet = false; }
                 BoostTick(seconds);
                 GrowCrops(seconds);
+                PestTick(seconds);
             }
             else if (!State.Settings.FarmerAutoHarvest)
             {
                 BoostTick(seconds);
                 GrowCrops(seconds);
+                PestTick(seconds);
+                _quiet = true;
+                try { report.WeatherChanges += WeatherTick(seconds); }
+                finally { _quiet = false; }
             }
             else
             {
@@ -524,7 +549,9 @@ public sealed partial class GameEngine
                 {
                     while (remaining > 0)
                     {
-                        double stretch = remaining;
+                        // Boosts and the weather change part-way through: farm in stretches, each with the
+                        // boosts and weather of the time.
+                        double stretch = Math.Min(remaining, State.Weather.SecondsLeft);
                         foreach (var (_, left) in ActiveBoosts) stretch = Math.Min(stretch, left);
                         owed += stretch * OfflineBreaksPerSecond();
                         long breaks = (long)Math.Floor(owed);
@@ -533,6 +560,7 @@ public sealed partial class GameEngine
                             report.Drops += BreakInternal(-1, handBreak: false).Drops;
                         report.Breaks += breaks;
                         BoostTick(stretch);
+                        report.WeatherChanges += WeatherTick(stretch);
                         remaining -= stretch;
                     }
                 }
@@ -544,8 +572,12 @@ public sealed partial class GameEngine
                 report.Coins = State.Coins - coinsBefore;
                 report.FarmingXp = State.FarmingXp - xpBefore;
                 GrowCrops(seconds); // the row is grown again when you come back
+                PestTick(seconds);
             }
             report.RareFinds = State.RareFinds.Values.Sum(f => f.Found) - rareBefore;
+            report.PestsSquashed = State.PestsSquashed.Values.Sum() - pestsBefore;
+            foreach (var pet in Pets.All)
+                for (long i = petsBefore[pet.Id]; i < (PetState(pet)?.Found ?? 0); i++) report.PetsFound.Add(pet.Name);
         }
 
         report.FarmingLevelAfter = FarmingLevel;
@@ -581,6 +613,8 @@ public sealed partial class GameEngine
         State.Garden = new GardenState();
         State.RareFinds.Clear();
         State.Fishing = new FishingState();
+        State.Pets = new PetsState();
+        State.PestsSquashed.Clear();
         State.Bazaar = new BazaarState();
         EnsureBazaarPrices();
         State.Stats = new GameStats();
@@ -614,6 +648,8 @@ public sealed partial class GameEngine
         var tool = GetTool(crop);
         if (tool.Tier > 0) tool.Breaks++;
         RollRareFind(tile);
+        RollPet(PetSource.Crops, tile, crop);
+        RollPest(tile);
 
         int tierAfter = GetCollectionTier(crop);
         long gardenXp = GardenProgression.XpPerBreak;
@@ -623,6 +659,7 @@ public sealed partial class GameEngine
         double farmingXp = crop.FarmingXp * (1 + XpPercent / 100.0);
         State.FarmingXp += farmingXp;
         State.GardenXp += gardenXp;
+        GivePetXp(PetSkill.Farming, farmingXp);
 
         State.Stats.TotalBreaks++;
         if (handBreak) State.Stats.HandBreaks++;
