@@ -122,6 +122,50 @@
                 </StackPanel>
             </Border>
         </DataTemplate>
+
+        <!-- One pet on the Pets tab. -->
+        <DataTemplate x:Key="PetRowTemplate">
+            <Border Style="{StaticResource Row}" Margin="0,0,0,6" Padding="8,6">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+                                Visibility="{Binding IsOwned, Converter={StaticResource BoolToVisibility}}">
+                        <Button Content="{Binding ToggleText}" Command="{Binding ToggleCommand}" MinWidth="120" FontSize="12" Padding="10,3" />
+                        <Button Content="{Binding FeedText}" Command="{Binding FeedCommand}" IsEnabled="{Binding CanFeed}" ToolTip="{Binding FeedTip}"
+                                ToolTipService.ShowOnDisabled="True" MinWidth="120" FontSize="12" Padding="10,3" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="40" Height="40" VerticalAlignment="Top" />
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RarityText, Mode=OneWay}" Foreground="{Binding RarityBrush}" FontSize="11" FontWeight="Bold"
+                                       Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="OUT" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="Bold" Margin="8,0,0,0"
+                                       VerticalAlignment="Center" Visibility="{Binding IsOut, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SourceText, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding BonusText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOwned}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Visibility="{Binding IsOwned, Converter={StaticResource BoolToVisibility}}">
+                            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Foreground="{Binding RarityBrush}" Height="5" Margin="0,4,0,2" />
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding MaxText, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="11" />
+                                <TextBlock Text="{Binding LevelText}" Foreground="{StaticResource GoldBrush}" FontSize="11" />
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </DataTemplate>
     </Window.Resources>
 
     <Border Background="{StaticResource WindowBrush}"
@@ -673,6 +717,97 @@
                             <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap"
                                        Text="Every fish you catch counts toward its collection. Each tier gives +0.05% Treasure Chance for good, plus Fishing XP. Rarer fish need fewer. Hover over a fish to see every tier." />
                             <ItemsControl ItemsSource="{Binding FishCollectionRows}" ItemTemplate="{StaticResource CollectionRowTemplate}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ============================================================ PETS (and the weather and pests) -->
+                <TabItem x:Name="PetsTab" Header="Pets">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,6,0">
+                            <!-- The weather now and the forecast -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Image Source="{Binding WeatherIcon}" Style="{StaticResource PixelIcon}" Width="48" Height="48" />
+                                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding WeatherTitle}" Style="{StaticResource H2}" />
+                                            <TextBlock Text="{Binding WeatherEffects}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <Image Source="{Binding NextWeatherIcon}" Style="{StaticResource PixelIcon}" Width="24" Height="24" Opacity="0.85" />
+                                        <TextBlock Text="{Binding NextWeatherText}" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock Text="Weather guide" FontWeight="SemiBold" Margin="0,12,0,2" />
+                                        <ItemsControl ItemsSource="{Binding WeatherGuide}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,3">
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SeenText}" Foreground="{StaticResource GoldBrush}"
+                                                                   FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                        <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="24" Height="24" />
+                                                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding NameBrush}" />
+                                                                <TextBlock Text="{Binding HowOften, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="11"
+                                                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding Effects, Mode=OneWay}" Foreground="{StaticResource TextBrush}" FontSize="12" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Pets -->
+                            <TextBlock Text="{Binding PetsTitle}" Style="{StaticResource H3}" Margin="2,4,0,2" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,6" TextWrapping="Wrap"
+                                       Text="Pets are rare drops from farming and fishing. One farming pet and one fishing pet can be out at a time: they follow the farmer, give a bonus, and level up from the XP you earn (up to level 30). Finding one again gives it a big chunk of XP." />
+                            <TextBlock Text="{Binding PetsMessage}" Foreground="{StaticResource AccentBrush}" Margin="2,0,0,6" TextWrapping="Wrap"
+                                       Visibility="{Binding PetsMessage, Converter={StaticResource TextToVisibility}}" />
+                            <TextBlock Text="Farming pets" FontWeight="SemiBold" Margin="2,2,0,4" />
+                            <ItemsControl ItemsSource="{Binding FarmingPetRows}" ItemTemplate="{StaticResource PetRowTemplate}" />
+                            <TextBlock Text="Fishing pets" FontWeight="SemiBold" Margin="2,8,0,4" />
+                            <ItemsControl ItemsSource="{Binding FishingPetRows}" ItemTemplate="{StaticResource PetRowTemplate}" />
+
+                            <!-- Pests -->
+                            <TextBlock Text="{Binding PestsTitle}" Style="{StaticResource H3}" Margin="2,12,0,2" />
+                            <TextBlock Text="{Binding PestsText}" Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,6" TextWrapping="Wrap" />
+                            <Border Style="{StaticResource Card}">
+                                <ItemsControl ItemsSource="{Binding PestRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,3" Opacity="{Binding RowOpacity}">
+                                                <Image DockPanel.Dock="Right" Source="{Binding LootIcon}" Style="{StaticResource PixelIcon}" Width="24" Height="24" />
+                                                <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="32" Height="32" />
+                                                <StackPanel Margin="10,0" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Details, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="11"
+                                                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding CountText}" Foreground="{StaticResource GoldBrush}" FontSize="11" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+
+                            <!-- The treat bench -->
+                            <TextBlock Text="Treat bench" Style="{StaticResource H3}" Margin="2,8,0,2" />
+                            <TextBlock Text="{Binding TreatsText}" Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding TreatBenchRows}" ItemTemplate="{StaticResource TradeRowTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -1321,6 +1456,8 @@
                                         <CheckBox Content="Rare drops" IsChecked="{Binding PopupRareDrops}" Width="190" />
                                         <CheckBox Content="Treasure catches" IsChecked="{Binding PopupTreasure}" Width="190" />
                                         <CheckBox Content="Running out of bait" IsChecked="{Binding PopupBaitRanOut}" Width="190" />
+                                        <CheckBox Content="Pets" IsChecked="{Binding PopupPets}" Width="190" />
+                                        <CheckBox Content="Storms, fog and rainbows" IsChecked="{Binding PopupWeather}" Width="190" />
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>

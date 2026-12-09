@@ -202,6 +202,11 @@ public partial class StripWindow : Window
         Engine.FishCollectionTierReached += OnFishCollectionTier;
         Engine.VisitorArrived += OnVisitorArrived;
         Engine.RareFound += OnRareFound;
+        Engine.WeatherChanged += OnWeatherChanged;
+        Engine.PetFound += OnPetFound;
+        Engine.PetLeveledUp += OnPetLeveledUp;
+        Engine.PestAppeared += OnPestAppeared;
+        Engine.PestSquashed += OnPestSquashed;
     }
 
     /// <summary>The panel, if it's open.</summary>
@@ -254,7 +259,7 @@ public partial class StripWindow : Window
         bool visitors = Engine.VisitorsUnlocked;
         double visitorWidth = visitors ? _tile + _pad : 0;
         double travelWidth = _tile + _pad;
-        double hudWidth = _fontSize * 10.5;
+        double hudWidth = _fontSize * 11.9; // the coins, and the weather and levels under them
 
         _stripWidth = _pad + rowWidth + lockWidth + visitorWidth + travelWidth + 2 * _pad + hudWidth + _pad;
         _stripHeight = Math.Max(20 * _unit, _fontSize * 2.9 + 8);
@@ -291,6 +296,7 @@ public partial class StripWindow : Window
         _fxLayer = new Canvas { IsHitTestVisible = true };
         Root.Children.Add(_stripLayer);
         Root.Children.Add(_homeLayer);
+        BuildWeatherLayer();
 
         BuildStrip(length, lake, canGrow, rowWidth + lockWidth + visitorWidth + travelWidth, hudWidth);
         if (visitors) BuildVisitorSpot(TileLeft(length + 1) + _pad + lockWidth);
@@ -299,6 +305,7 @@ public partial class StripWindow : Window
         BuildTravelButton(TileLeft(length + 1) + _pad + lockWidth + visitorWidth);
         _builtLocation = Engine.Location;
         BuildHomePad(homePadLeft, homePadWidth);
+        BuildPet();
         BuildFarmer();
         Root.Children.Add(_fxLayer);
 
@@ -383,7 +390,10 @@ public partial class StripWindow : Window
         };
         hud.Children.Add(new Border { Height = Math.Max(0, (_stripHeight - _fontSize * 2.9) / 2 - _unit) });
         hud.Children.Add(coinRow);
-        hud.Children.Add(_levelsText);
+        var levelsRow = new StackPanel { Orientation = Orientation.Horizontal };
+        levelsRow.Children.Add(BuildWeatherIcon());
+        levelsRow.Children.Add(_levelsText);
+        hud.Children.Add(levelsRow);
         hud.MouseLeftButtonUp += (_, e) => { TogglePanel(); e.Handled = true; };
         hud.MouseRightButtonUp += (_, e) => { OpenMainMenu(hud); e.Handled = true; };
         Place(_stripLayer, hud, _stripLeft + _pad + rowWidth + 2 * _pad, PopupSpace + _unit);
@@ -394,6 +404,8 @@ public partial class StripWindow : Window
         double x = TileLeft(index);
         var hover = new Border { Background = HoverBrush, Visibility = Visibility.Hidden };
         var crop = SpriteImage(null, _tile);
+        var pest = SpriteImage(null, _tile);
+        pest.RenderTransform = _pestWiggle;
         var tip = new TextBlock();
         var cell = new Grid
         {
@@ -407,6 +419,7 @@ public partial class StripWindow : Window
         cell.Children.Add(hover);
         cell.Children.Add(SpriteImage(_host.Sprites["soil"], _tile));
         cell.Children.Add(crop);
+        cell.Children.Add(pest);
         cell.MouseEnter += (_, _) => hover.Visibility = Visibility.Visible;
         cell.MouseLeave += (_, _) => hover.Visibility = Visibility.Hidden;
         cell.MouseLeftButtonDown += (_, e) =>
@@ -418,7 +431,7 @@ public partial class StripWindow : Window
         };
         cell.MouseRightButtonUp += (_, e) => { OpenPlantMenu(cell); e.Handled = true; };
         Place(_stripLayer, cell, x, _tileTop);
-        return new TileView(index, crop, tip);
+        return new TileView(index, crop, pest, tip);
     }
 
     private void BuildLockSlot(double x)
@@ -716,7 +729,10 @@ public partial class StripWindow : Window
         if (_unit <= 0) return; // not laid out yet
         _time += dt;
         UpdateTiles();
+        UpdatePests();
         UpdateFarmer();
+        UpdatePet(dt);
+        UpdateWeather(dt);
         if (_expanded && Engine.IsFishing && _lakeArea is not null) UpdateLake(dt);
         _lockBob.Y = _lockReady ? -Math.Round(Math.Abs(Math.Sin(_time * 3)) * 2) * _unit : 0;
         UpdateFloaters(dt);
@@ -870,6 +886,7 @@ public partial class StripWindow : Window
         _outfitId = Cosmetics.WornOutfit(Engine).Id;
         _coinsText.Text = Format.Number(Engine.State.Coins);
         UpdateVisitorSpot();
+        UpdateWeatherHud();
         // While a new version is waiting, say so under the coins (the panel's Settings tab has the button).
         var updater = _host.Updater;
         if (updater.State is UpdateState.Available or UpdateState.Installed && updater.Release is { } release)
@@ -931,6 +948,7 @@ public partial class StripWindow : Window
     {
         var crop = Engine.FieldCrop;
         string tool = Tools.Name(crop, Engine.ActiveTool.Tier);
+        if (Engine.PestAt(index) is { } pest) return DescribePest(pest);
         if (Engine.IsGrown(index))
             return $"{crop.Name}: grown!\nClick to break it yourself (+{GameEngine.HandBreakFortuneBonus} Harvest Fortune), "
                    + "or hold the button and drag along the row\n"
@@ -945,6 +963,7 @@ public partial class StripWindow : Window
     private void OnTileClicked(int index)
     {
         if (index >= Engine.FieldLength) return;
+        if (Engine.SquashPest(index, byHand: true) is not null) return; // OnPestSquashed shows the loot
         if (Engine.Break(index, handBreak: true) is not null) return; // OnBroke shows the numbers
 
         if (Engine.Tend(index))
@@ -1471,6 +1490,10 @@ public partial class StripWindow : Window
             body += report.VisitorsArrived == 1 ? " A visitor is waiting." : $" {report.VisitorsArrived} visitors are waiting.";
         if (report.CompostMade > 0) body += $" The Composter made {Format.Number(report.CompostMade)} Compost.";
         if (report.RareFinds > 0) body += report.RareFinds == 1 ? " They found something rare!" : $" They found {report.RareFinds} rare things!";
+        if (report.PestsSquashed > 0)
+            body += report.PestsSquashed == 1 ? " They squashed a pest." : $" They squashed {Format.Number(report.PestsSquashed)} pests.";
+        if (report.PetsFound.Count > 0)
+            body += $" A pet turned up: {string.Join(", ", report.PetsFound)}! (Pets tab)";
         QueueToast("WELCOME BACK!", body, GoldBrush, 9, PopupKind.WelcomeBack);
     }
 
@@ -1657,7 +1680,7 @@ public partial class StripWindow : Window
         return shadow;
     }
 
-    private sealed record TileView(int Index, Image Crop, TextBlock Tip);
+    private sealed record TileView(int Index, Image Crop, Image Pest, TextBlock Tip);
 
     private sealed class Floater(FrameworkElement element, double startY, double rise, double life, double age)
     {

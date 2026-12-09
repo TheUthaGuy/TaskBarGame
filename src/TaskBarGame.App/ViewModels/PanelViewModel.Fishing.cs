@@ -422,7 +422,9 @@ public sealed class BiteRow : ObservableObject
             return;
         }
         var bite = engine.BiteChances(Lake).First(b => b.Entry.ItemId == Item.Id);
-        ChanceText = bite.Unlocked ? $"{Chance(bite.Percent)} · {price}" : $"Fishing Level {bite.Entry.FishingLevel}";
+        ChanceText = bite.Unlocked ? $"{Chance(bite.Percent)} · {price}"
+            : bite.Entry.FishingLevel > engine.FishingLevel ? $"Fishing Level {bite.Entry.FishingLevel}"
+            : $"Only in {Weathers.Get(bite.Entry.Weather!.Value).Name.ToLowerInvariant()} · {price}";
         RowOpacity = bite.Unlocked ? 1 : 0.5;
     }
 

@@ -127,6 +127,8 @@ public sealed class FarmerAgent
         int last = Math.Min(length - 1, (int)Math.Floor(to + 1e-9));
         for (int i = first; i <= last; i++)
         {
+            // A pest that's been there a while gets squashed on the way past (a fresh one is left for you to click).
+            engine.SquashPest(i, byHand: false);
             var result = engine.Break(i, handBreak: false);
             if (result is null) continue;
             SinceSwing = 0;
