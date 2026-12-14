@@ -293,7 +293,7 @@ public class GameEngineTests
         Assert.Equal(160L * 160 * Crops.Melon.SellPrice, Items.Dense(Crops.Melon).SellPrice);
         Assert.Equal("Packed Melon", packed.Name);
         Assert.Equal(36, Items.CropItems.Count());
-        Assert.Equal(36 + FishingItems.All.Count, Items.All.Count);
+        Assert.Equal(36 + FishingItems.All.Count + PestItems.All.Count, Items.All.Count);
     }
 
     [Fact]

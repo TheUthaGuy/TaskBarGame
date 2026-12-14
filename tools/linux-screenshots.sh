@@ -66,6 +66,12 @@ PY
 fi
 
 # 3. A Wine "Windows" with those fonts, drawing in software (there's no graphics card).
+# Ubuntu's Wine 9 crashes ("free(): invalid pointer") when there's no /run/user/<uid> to put its
+# server socket in, which is the case in containers: make one.
+if [ ! -d "/run/user/$(id -u)" ]; then
+  sudo=""; [ "$(id -u)" = 0 ] || sudo=sudo
+  $sudo mkdir -p "/run/user/$(id -u)" && $sudo chown "$(id -u)" "/run/user/$(id -u)" && $sudo chmod 700 "/run/user/$(id -u)"
+fi
 if [ ! -d "$WINEPREFIX/drive_c/windows" ]; then
   # Skip Wine's own .NET and browser add-ons while creating it (only here: the game needs mscoree).
   WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1

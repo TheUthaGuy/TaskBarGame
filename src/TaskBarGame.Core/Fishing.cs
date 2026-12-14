@@ -30,6 +30,16 @@ public static class FishingItems
     public static readonly FishingItemDef Snapper = Fish("snapper", "Snapper", 900, "fish", "#E8604E");
     public static readonly FishingItemDef Swordfish = Fish("swordfish", "Swordfish", 12_000, "swordfish", "#5A7AC0");
 
+    // ---------------------------------------------------------------- weather fish: they only bite in one kind of weather
+    public static readonly FishingItemDef Ghostfish = new("ghostfish", "Ghostfish", ItemKind.Fish, 1_500, "fish", "#D8E4F0",
+        "Only bites in fog, on Willow Lake.");
+    public static readonly FishingItemDef Lanternfish = new("lanternfish", "Lanternfish", ItemKind.Fish, 2_500, "fish_long", "#4AD9C8",
+        "Only bites in fog, at Driftwood Cove.");
+    public static readonly FishingItemDef StormEel = new("stormeel", "Storm Eel", ItemKind.Fish, 3_000, "eel", "#F2E05A",
+        "Only bites in a thunderstorm.");
+    public static readonly FishingItemDef RainbowTrout = new("rainbowtrout", "Rainbow Trout", ItemKind.Fish, 6_000, "fish", "#F06A9E",
+        "Only bites under a rainbow, on Willow Lake.");
+
     // ---------------------------------------------------------------- lake drops
     public static readonly FishingItemDef LilyPad = new("lilypad", "Lily Pad", ItemKind.LakeDrop, 30, "lilypad", "#6CC24A");
     public static readonly FishingItemDef Clay = new("clay", "Clay", ItemKind.LakeDrop, 40, "clay", "#A8B0C0");
@@ -75,6 +85,7 @@ public static class FishingItems
     {
         Perch, Carp, Trout, Pike, Eel, Catfish, Sturgeon, GoldenCarp,
         Mackerel, SeaBass, Snapper, Swordfish,
+        Ghostfish, Lanternfish, StormEel, RainbowTrout,
         LilyPad, Clay, InkSac, Sponge,
         WaxedCanvas, BrassHook, SpoolOfLine, RiverPearl, TideGem,
         TinCan, SoggyBoot, TangledNet, BrokenBottle, RustyAnchor,
@@ -107,7 +118,8 @@ public readonly record struct FishingBonus(int Speed = 0, double Treasure = 0, d
 /// <param name="Weight">How often it bites compared with the others (out of the total weight).</param>
 /// <param name="FishingLevel">Fishing level needed before it starts biting.</param>
 /// <param name="Xp">Fishing XP for catching one.</param>
-public sealed record CatchEntry(string ItemId, int Weight, int FishingLevel, double Xp)
+/// <param name="Weather">The weather it only bites in (null = any weather).</param>
+public sealed record CatchEntry(string ItemId, int Weight, int FishingLevel, double Xp, WeatherKind? Weather = null)
 {
     public ItemDef Item => Items.Get(ItemId);
 }
@@ -154,6 +166,9 @@ public static class Places
             new(FishingItems.Catfish.Id, 8, 15, 200),
             new(FishingItems.Sturgeon.Id, 4, 16, 320),
             new(FishingItems.GoldenCarp.Id, 1, 19, 1_000),
+            new(FishingItems.Ghostfish.Id, 12, 4, 150, WeatherKind.Fog),
+            new(FishingItems.StormEel.Id, 15, 6, 300, WeatherKind.Thunderstorm),
+            new(FishingItems.RainbowTrout.Id, 20, 0, 400, WeatherKind.Rainbow),
         });
 
     public static readonly LakeDef DriftwoodCove = new(
@@ -173,6 +188,8 @@ public static class Places
             new(FishingItems.Snapper.Id, 15, 14, 180),
             new(FishingItems.RustyAnchor.Id, 3, 0, 100),
             new(FishingItems.Swordfish.Id, 2, 18, 1_200),
+            new(FishingItems.Lanternfish.Id, 12, 10, 220, WeatherKind.Fog),
+            new(FishingItems.StormEel.Id, 15, 6, 300, WeatherKind.Thunderstorm),
         });
 
     public static readonly IReadOnlyList<LakeDef> Lakes = new[] { WillowLake, DriftwoodCove };
@@ -188,6 +205,14 @@ public static class Places
     };
 
     public static LakeDef? FindLake(string? id) => Lakes.FirstOrDefault(l => l.Id == id);
+
+    /// <summary>Catches that only bite in one kind of weather, on any lake.</summary>
+    public static IEnumerable<CatchEntry> WeatherCatches(WeatherKind weather) =>
+        Lakes.SelectMany(l => l.Catches).Where(c => c.Weather == weather);
+
+    /// <summary>Fish that only bite in one kind of weather.</summary>
+    public static bool IsWeatherOnly(string itemId) =>
+        Lakes.SelectMany(l => l.Catches).Where(c => c.ItemId == itemId).All(c => c.Weather is not null);
 
     public static bool IsKnown(string? id) => id == Field || FindLake(id) is not null;
 
@@ -211,9 +236,12 @@ public static class FishCollections
     /// <summary>Thresholds for the most common fish (Perch, Mackerel). Rarer fish are scaled down.</summary>
     private static readonly long[] BaseThresholds = { 10, 25, 50, 100, 200, 400, 700, 1_000, 1_500, 2_500 };
 
-    /// <summary>Every fish that has a collection, in the order the game lists them.</summary>
+    /// <summary>
+    /// Every fish that has a collection, in the order the game lists them. Weather fish don't have
+    /// one (they're too rare): they're trophies for the catch log.
+    /// </summary>
     public static readonly IReadOnlyList<FishingItemDef> Fish =
-        FishingItems.All.Where(i => i.Kind == ItemKind.Fish).ToList();
+        FishingItems.All.Where(i => i.Kind == ItemKind.Fish && !Places.IsWeatherOnly(i.Id)).ToList();
 
     private static readonly Dictionary<string, long[]> ByFish = Fish.ToDictionary(f => f.Id, BuildThresholds);
 
@@ -402,8 +430,11 @@ public static class Baits
     public static bool IsBait(string? id) => id is not null && Bonus.ContainsKey(id);
 }
 
-/// <summary>Where a trade happens: the bait table (anywhere) or Rusty Rowan's junk shop (Driftwood Cove).</summary>
-public enum TradeSource { BaitTable, JunkShop }
+/// <summary>
+/// Where a trade happens: the bait table (anywhere), Rusty Rowan's junk shop (Driftwood Cove) or the
+/// treat bench on the Pets tab (pest loot into pet treats).
+/// </summary>
+public enum TradeSource { BaitTable, JunkShop, TreatBench }
 
 /// <summary>
 /// A trade you can make as often as you like: these items (and coins) for <see cref="ResultCount"/>
@@ -467,6 +498,16 @@ public static class Trades
             new[] { Of(FishingItems.SoggyBoot, 25), Of(FishingItems.RustyAnchor, 2) }, 0, null, 0, Cosmetic: "buckethat"),
         new("junk_beachcomber", TradeSource.JunkShop,
             new[] { Of(FishingItems.TangledNet, 40), Of(FishingItems.RustyAnchor, 2) }, 0, null, 0, Cosmetic: "beachcomber"),
+
+        // ---------------------------------------------------------------- the treat bench (Pets tab)
+        new("treat_pet", TradeSource.TreatBench,
+            new[] { Of(PestItems.Slime, 4), Of(PestItems.BeetleShell, 2) }, 0, PestItems.PetTreat.Id, 1),
+        new("treat_big_claw", TradeSource.TreatBench,
+            new[] { Of(PestItems.MoleClaw, 3), Of(PestItems.LocustWing, 3) }, 0, PestItems.BigPetTreat.Id, 1),
+        new("treat_big_feather", TradeSource.TreatBench,
+            new[] { Of(PestItems.BlackFeather, 4), Of(PestItems.Slime, 6) }, 0, PestItems.BigPetTreat.Id, 1),
+        new("treat_golden", TradeSource.TreatBench,
+            new[] { Of(PestItems.GoldenShell, 1) }, 0, PestItems.GoldenTreat.Id, 1),
     };
 
     public static TradeDef? Find(string? id) => All.FirstOrDefault(t => t.Id == id);

@@ -22,7 +22,7 @@ public sealed partial class PanelViewModel : ObservableObject
         nameof(AutoHarvest), nameof(KeepForUpgrades), nameof(FloatingText), nameof(HideInFullscreen),
         nameof(StartWithWindows), nameof(ShortNumbers), nameof(BatterySaver),
         nameof(PausePopups), nameof(PopupLevelUps), nameof(PopupCollections), nameof(PopupCrafted),
-        nameof(PopupBazaar), nameof(PopupUpgradeReady), nameof(PopupWelcomeBack), nameof(PopupUpdates), nameof(PopupCosmetics), nameof(PopupVisitors), nameof(PopupRareDrops), nameof(PopupTreasure), nameof(PopupBaitRanOut),
+        nameof(PopupBazaar), nameof(PopupUpgradeReady), nameof(PopupWelcomeBack), nameof(PopupUpdates), nameof(PopupCosmetics), nameof(PopupVisitors), nameof(PopupRareDrops), nameof(PopupTreasure), nameof(PopupBaitRanOut), nameof(PopupPets), nameof(PopupWeather),
         nameof(CheckForUpdates), nameof(InstallUpdatesAutomatically),
     };
 
@@ -101,6 +101,7 @@ public sealed partial class PanelViewModel : ObservableObject
         InitBuddy();
         InitGarden();
         InitFishing();
+        InitPets();
         Refresh();
     }
 
@@ -282,6 +283,8 @@ public sealed partial class PanelViewModel : ObservableObject
     public bool PopupCosmetics { get => ShowsPopup(PopupKind.Cosmetic); set => ShowPopup(PopupKind.Cosmetic, value); }
     public bool PopupVisitors { get => ShowsPopup(PopupKind.Visitor); set => ShowPopup(PopupKind.Visitor, value); }
     public bool PopupRareDrops { get => ShowsPopup(PopupKind.RareDrop); set => ShowPopup(PopupKind.RareDrop, value); }
+    public bool PopupPets { get => ShowsPopup(PopupKind.Pet); set => ShowPopup(PopupKind.Pet, value); }
+    public bool PopupWeather { get => ShowsPopup(PopupKind.Weather); set => ShowPopup(PopupKind.Weather, value); }
     public bool PopupTreasure { get => ShowsPopup(PopupKind.Treasure); set => ShowPopup(PopupKind.Treasure, value); }
     public bool PopupBaitRanOut { get => ShowsPopup(PopupKind.BaitRanOut); set => ShowPopup(PopupKind.BaitRanOut, value); }
 
@@ -357,6 +360,7 @@ public sealed partial class PanelViewModel : ObservableObject
         RefreshBuddy();
         RefreshGarden();
         RefreshFishing();
+        RefreshPets();
     }
 
     private void RefreshField()

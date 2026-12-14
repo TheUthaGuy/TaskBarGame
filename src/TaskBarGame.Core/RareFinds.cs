@@ -87,7 +87,7 @@ public sealed partial class GameEngine
         double chance = 0;
         foreach (var find in RareFinds.All.Reverse())
         {
-            chance += 1.0 / find.OneIn;
+            chance += 1.0 / find.OneIn * LuckMultiplier;
             if (roll >= chance) continue;
 
             if (!State.RareFinds.TryGetValue(find.Id, out var state))
