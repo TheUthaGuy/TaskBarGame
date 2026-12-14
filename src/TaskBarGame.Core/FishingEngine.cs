@@ -153,6 +153,8 @@ public sealed partial class GameEngine
         int tiers = FishCollectionTiers;
         sources.Add(($"Fish collections ({tiers} tier{(tiers == 1 ? "" : "s")})", new FishingBonus(Treasure: tiers * FishCollections.TreasurePerTier)));
         if (ActiveBait is { } bait) sources.Add((bait.Name, Baits.Bonus[bait.Id]));
+        sources.Add(($"{Weather.Name} (weather)", Weather.Fishing));
+        if (ActivePet(PetSkill.Fishing) is { } pet) sources.Add(($"{pet.Name}, level {PetLevel(pet)} (pet)", PetFishingBonus));
         return sources.Where(s => !s.Item2.IsEmpty).ToList();
     }
 
@@ -184,16 +186,18 @@ public sealed partial class GameEngine
 
     // ================================================================= what's biting
 
-    /// <summary>Everything that can bite on a lake, with its chance per catch at your Fishing level.</summary>
+    /// <summary>Whether something bites now: your Fishing level is high enough, and it's the right weather.</summary>
+    public bool IsBiting(CatchEntry entry) =>
+        entry.FishingLevel <= FishingLevel && (entry.Weather is null || entry.Weather == Weather.Kind);
+
+    /// <summary>Everything that can bite on a lake, with its chance per catch now (your Fishing level and the weather).</summary>
     public IReadOnlyList<BiteChance> BiteChances(LakeDef lake)
     {
-        var unlocked = lake.Catches.Where(c => c.FishingLevel <= FishingLevel).ToList();
-        double total = unlocked.Sum(c => c.Weight);
+        var biting = lake.Catches.Where(IsBiting).ToList();
+        double total = biting.Sum(c => c.Weight);
         double notTreasure = 1 - TreasureChance / 100;
         return lake.Catches
-            .Select(c => new BiteChance(c,
-                c.FishingLevel <= FishingLevel && total > 0 ? c.Weight / total * notTreasure * 100 : 0,
-                c.FishingLevel <= FishingLevel))
+            .Select(c => new BiteChance(c, IsBiting(c) && total > 0 ? c.Weight / total * notTreasure * 100 : 0, IsBiting(c)))
             .ToList();
     }
 
@@ -284,7 +288,7 @@ public sealed partial class GameEngine
         }
         else
         {
-            var entry = Pick(lake.Catches.Where(c => c.FishingLevel <= levelBefore).ToList(), c => c.Weight);
+            var entry = Pick(lake.Catches.Where(IsBiting).ToList(), c => c.Weight);
             item = entry.Item;
             if (_rng.NextDouble() * 100 < doubleChance) count = 2;
             xp = entry.Xp * count;
@@ -296,6 +300,7 @@ public sealed partial class GameEngine
         AddItem(item, count);
         State.Fishing.Caught[item.Id] = TimesCaught(item) + count;
         State.Fishing.Xp += xp;
+        GivePetXp(PetSkill.Fishing, xp);
         State.Fishing.Catches++;
         if (treasure) State.Fishing.Treasures++;
 
@@ -321,6 +326,7 @@ public sealed partial class GameEngine
                 FishCollectionTierReached?.Invoke(new FishCollectionTierUp(fish!, tier));
             RaiseChanged();
         }
+        RollPet(PetSource.Catches, -1, lake: lake);
         if (FishingLevel > levelBefore) OnFishingLevelUp(levelBefore, FishingLevel);
         return result;
     }
@@ -372,13 +378,25 @@ public sealed partial class GameEngine
         double xpBefore = State.Fishing.Xp;
         long treasuresBefore = State.Fishing.Treasures;
         long coinsBefore = State.Coins;
-        long catches = (long)Math.Floor(seconds / CatchCycleSeconds * OfflineEfficiency);
-        for (long i = 0; i < catches; i++)
+        long catches = 0;
+        double remaining = seconds, owed = 0;
+        while (remaining > 0)
         {
-            var result = CatchInternal(lake);
-            report.FishCaught += result.Count;
-            report.Caught[result.Item.Id] = report.Caught.GetValueOrDefault(result.Item.Id) + result.Count;
-            if (result.BaitRanOut) report.BaitRanOut = result.Bait!.Name;
+            // The weather changes part-way through: fish in stretches, each in the weather of the time.
+            double stretch = Math.Min(remaining, State.Weather.SecondsLeft);
+            owed += stretch / CatchCycleSeconds * OfflineEfficiency;
+            long now = (long)Math.Floor(owed);
+            owed -= now;
+            for (long i = 0; i < now; i++)
+            {
+                var result = CatchInternal(lake);
+                report.FishCaught += result.Count;
+                report.Caught[result.Item.Id] = report.Caught.GetValueOrDefault(result.Item.Id) + result.Count;
+                if (result.BaitRanOut) report.BaitRanOut = result.Bait!.Name;
+            }
+            catches += now;
+            report.WeatherChanges += WeatherTick(stretch);
+            remaining -= stretch;
         }
         report.Catches = catches;
         report.FishingXp = State.Fishing.Xp - xpBefore;

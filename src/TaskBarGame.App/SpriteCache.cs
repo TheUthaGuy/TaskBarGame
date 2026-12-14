@@ -49,6 +49,18 @@ public sealed class SpriteCache
         ["seabass"] = (0xFFA8B8C8, 0xFF5E6E7E, 0xFFE8EEF2, 0xFF6A7A8A),
         ["snapper"] = (0xFFE8604E, 0xFFA83A2E, 0xFFFFC8B8, 0xFFF08A6A),
         ["swordfish"] = (0xFF5A7AC0, 0xFF22305E, 0xFFD8E4F0, 0xFF2A3A6A),
+        ["ghostfish"] = (0xFFD8E4F0, 0xFF8A9AB0, 0xFFF4F8FF, 0xFFB0C0D8),
+        ["lanternfish"] = (0xFF2A5A6A, 0xFF1A3440, 0xFF4AD9C8, 0xFFF2E05A),
+        ["stormeel"] = (0xFF3A3A6A, 0xFF22223A, 0xFFF2E05A, 0xFF59C7EE),
+        ["rainbowtrout"] = (0xFF8DB2D5, 0xFF5A7AA0, 0xFFF06A9E, 0xFFF2C230),
+    };
+
+    /// <summary>Each pet treat's colours (the bone).</summary>
+    private static readonly Dictionary<string, (uint A, uint a)> TreatColours = new()
+    {
+        ["pettreat"] = (0xFFE07A8A, 0xFFA04A5A),
+        ["bigpettreat"] = (0xFF59C7EE, 0xFF2C7AA0),
+        ["goldentreat"] = (0xFFF2C230, 0xFFA87B16),
     };
 
     /// <summary>Each bait tin's label colours.</summary>
@@ -87,7 +99,44 @@ public sealed class SpriteCache
             return Recolored(item.Sprite, item.Id, new Dictionary<char, uint> { ['A'] = fish.A, ['a'] = fish.a, ['E'] = fish.E, ['Z'] = fish.Z });
         if (BaitColours.TryGetValue(item.Id, out var bait))
             return Recolored(item.Sprite, item.Id, new Dictionary<char, uint> { ['A'] = bait.A, ['a'] = bait.a });
+        if (TreatColours.TryGetValue(item.Id, out var treat))
+            return Recolored(item.Sprite, item.Id, new Dictionary<char, uint> { ['A'] = treat.A, ['a'] = treat.a });
         return this[item.Sprite];
+    }
+
+    // ------------------------------------------------------------------ pets, pests and the weather
+
+    /// <summary>A pet in its own colours, facing right (<paramref name="found"/> false = a dark outline).</summary>
+    public BitmapSource PetIcon(PetDef pet, bool found = true)
+    {
+        var c = pet.Colours;
+        var image = Recolored(pet.Shape, pet.Id, new Dictionary<char, uint> { ['A'] = c.A, ['a'] = c.a, ['E'] = c.E, ['Z'] = c.Z });
+        return found ? image : Silhouette(image, "pet:" + pet.Id);
+    }
+
+    /// <summary>A pest in its own colours (<paramref name="found"/> false = a dark outline).</summary>
+    public BitmapSource PestIcon(PestDef pest, bool found = true)
+    {
+        var c = pest.Colours;
+        var image = Recolored(pest.Shape, pest.Id, new Dictionary<char, uint> { ['A'] = c.A, ['a'] = c.a, ['E'] = c.E, ['Z'] = c.Z });
+        return found ? image : Silhouette(image, "pest:" + pest.Id);
+    }
+
+    public BitmapSource WeatherIcon(WeatherDef weather) => this[weather.Sprite];
+
+    /// <summary>The dark outline of a picture (something you haven't found yet).</summary>
+    private BitmapSource Silhouette(BitmapSource known, string id)
+    {
+        string key = "silhouette:" + id;
+        if (_images.TryGetValue(key, out var image)) return image;
+        var pixels = new uint[known.PixelWidth * known.PixelHeight];
+        known.CopyPixels(pixels, known.PixelWidth * 4, 0);
+        for (int i = 0; i < pixels.Length; i++)
+            if (pixels[i] >> 24 != 0) pixels[i] = 0xAA3A4A3D;
+        image = BitmapSource.Create(known.PixelWidth, known.PixelHeight, 96, 96, PixelFormats.Bgra32, null, pixels, known.PixelWidth * 4);
+        image.Freeze();
+        _images[key] = image;
+        return image;
     }
 
     /// <summary>The dark outline of something you haven't caught yet (for the catch log).</summary>

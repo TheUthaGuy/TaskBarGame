@@ -46,6 +46,15 @@ public sealed class GameState
     /// <summary>Where the farmer is, Fishing XP, rods, fishing armour, bait and the catch log.</summary>
     public FishingState Fishing { get; set; } = new();
 
+    /// <summary>The weather now and the forecast.</summary>
+    public WeatherState Weather { get; set; } = new();
+
+    /// <summary>Pets you've found and the ones that are out.</summary>
+    public PetsState Pets { get; set; } = new();
+
+    /// <summary>Pests ever squashed, by pest id.</summary>
+    public Dictionary<string, long> PestsSquashed { get; set; } = new();
+
     /// <summary>Hats and outfits whose unlocking you've been told about.</summary>
     public HashSet<string> UnlockedCosmetics { get; set; } = new();
 
@@ -77,6 +86,11 @@ public sealed class GameState
         UnlockedCosmetics ??= new();
         Garden ??= new();
         Fishing ??= new();
+        Weather ??= new();
+        Pets ??= new();
+        PestsSquashed ??= new();
+        foreach (var id in PestsSquashed.Keys.ToList())
+            if (Core.Pests.Find(id) is null || PestsSquashed[id] <= 0) PestsSquashed.Remove(id);
         RareFinds ??= new();
         foreach (var id in RareFinds.Keys.ToList())
         {
@@ -121,6 +135,8 @@ public sealed class GameState
         Bazaar.Normalize();
         Garden.Normalize();
         Fishing.Normalize();
+        Weather.Normalize();
+        Pets.Normalize();
         Settings.Normalize();
 
         if (LastSavedUtc > DateTime.UtcNow || LastSavedUtc == default)
@@ -137,6 +153,9 @@ public sealed class FieldState
 
     /// <summary>Seconds of regrowth for each crop in the row. Grown at the crop's RegrowSeconds.</summary>
     public List<double> Tiles { get; set; } = new();
+
+    /// <summary>Pests sitting on crops in the row.</summary>
+    public List<PestOnField> Pests { get; set; } = new();
 
     public void Normalize()
     {
@@ -155,6 +174,14 @@ public sealed class FieldState
         while (Tiles.Count < Length) Tiles.Add(0);
         for (int i = 0; i < Tiles.Count; i++)
             Tiles[i] = double.IsFinite(Tiles[i]) ? Math.Clamp(Tiles[i], 0, crop.RegrowSeconds) : 0;
+
+        Pests ??= new();
+        Pests.RemoveAll(p => p is null || Core.Pests.Find(p.PestId) is null || p.Tile < 0 || p.Tile >= Length);
+        var seen = new HashSet<int>();
+        Pests.RemoveAll(p => !seen.Add(p.Tile));
+        if (Pests.Count > Core.Pests.MaxOnField) Pests.RemoveRange(Core.Pests.MaxOnField, Pests.Count - Core.Pests.MaxOnField);
+        foreach (var pest in Pests)
+            pest.Age = double.IsFinite(pest.Age) ? Math.Max(0, pest.Age) : 0;
     }
 }
 
@@ -306,6 +333,8 @@ public enum PopupKind
     RareDrop,
     Treasure,
     BaitRanOut,
+    Pet,
+    Weather,
 }
 
 /// <summary>Everything about fishing that's saved.</summary>

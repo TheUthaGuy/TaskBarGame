@@ -129,6 +129,30 @@ internal sealed class ScreenshotTour
             if (caught > 0) fishing.Caught[id] = caught;
         }
 
+        // Pets, pests and the weather: rain now, a thunderstorm on the way, a mouse and a frog out.
+        state.Weather.Current = WeatherKind.Rain;
+        state.Weather.SecondsLeft = 9 * 60;
+        state.Weather.Next = WeatherKind.Thunderstorm;
+        state.Weather.Seen[WeatherKind.Rain] = 6;
+        state.Weather.Seen[WeatherKind.Windy] = 3;
+        state.Weather.Seen[WeatherKind.Fog] = 2;
+        state.Weather.Seen[WeatherKind.Thunderstorm] = 1;
+        state.Pets.Owned["mouse"] = new PetState { Found = 2, Xp = Pets.TotalXpFor(Pets.Find("mouse")!, 12) + 1_800 };
+        state.Pets.Owned["rabbit"] = new PetState { Found = 1, Xp = Pets.TotalXpFor(Pets.Find("rabbit")!, 4) + 600 };
+        state.Pets.Owned["frog"] = new PetState { Found = 1, Xp = Pets.TotalXpFor(Pets.Find("frog")!, 9) + 900 };
+        state.Pets.Owned["duck"] = new PetState { Found = 1, Xp = Pets.TotalXpFor(Pets.Find("duck")!, 2) };
+        state.Pets.Farming = "mouse";
+        state.Pets.Fishing = "frog";
+        state.PestsSquashed["slug"] = 41;
+        state.PestsSquashed["beetle"] = 23;
+        state.PestsSquashed["mole"] = 9;
+        state.Inventory["slime"] = 11;
+        state.Inventory["beetleshell"] = 6;
+        state.Inventory["moleclaw"] = 2;
+        state.Inventory["pettreat"] = 2;
+        state.Field.Pests.Add(new PestOnField { Tile = 5, PestId = "slug", Age = 10 });
+        state.Field.Pests.Add(new PestOnField { Tile = 11, PestId = "beetle", Age = 5 });
+
         Cosmetics.TakeNewlyUnlocked(new GameEngine(state, new Random(1))); // no "new hat" pop-up in the pictures
         state.LastSavedUtc = DateTime.UtcNow;
         return state;
@@ -149,6 +173,17 @@ internal sealed class ScreenshotTour
         await Wait(FarmerAgent.TeleportDuration * 0.75);
         SaveStrip("strip-teleport.png");
 
+        // A thunderstorm, then a rainbow.
+        _host.Engine.SetWeather(WeatherKind.Thunderstorm, 10 * 60);
+        await Wait(1.5);
+        SaveStrip("strip-storm.png");
+        // Let the storm's toast and then the rainbow's own toast finish, so the arch is in full view.
+        await Wait(7.5);
+        _host.Engine.SetWeather(WeatherKind.Rainbow, 5 * 60);
+        await Wait(8);
+        SaveStrip("strip-rainbow.png");
+        _host.Engine.SetWeather(WeatherKind.Rain, 9 * 60);
+
         // Off to Willow Lake: a fish biting, then the catch flying back to the pontoon.
         _host.Engine.TravelTo(Places.WillowLake.Id, out _);
         await Wait(0.5);
@@ -166,20 +201,20 @@ internal sealed class ScreenshotTour
         _strip.TogglePanel();
         await Wait(0.8);
         var panel = _strip.Panel ?? throw new InvalidOperationException("The garden panel didn't open.");
-        string[] tabs = { "garden", "farming", "fishing", "upgrades", "collections", "visitors", "bazaar", "inventory", "wardrobe", "settings" };
-        string[] alsoScrolledDown = { "garden", "farming", "fishing", "upgrades", "collections", "visitors", "inventory", "settings" };
+        string[] tabs = { "garden", "farming", "fishing", "upgrades", "collections", "pets", "visitors", "bazaar", "inventory", "wardrobe", "settings" };
+        string[] alsoScrolledDown = { "garden", "farming", "fishing", "upgrades", "collections", "pets", "visitors", "inventory", "settings" };
         for (int i = 0; i < tabs.Length; i++)
         {
             panel.Tabs.SelectedIndex = i;
             await Wait(0.5);
             SaveElement((FrameworkElement)panel.Content, $"panel-{tabs[i]}.png");
 
-            // The Fishing tab is long: the bait and the junk shop in the middle, too.
-            if (tabs[i] == "fishing" && panel.Tabs.SelectedContent is ScrollViewer middle)
+            // The Fishing and Pets tabs are long: the bait and the junk shop (or the pets) in the middle, too.
+            if (tabs[i] is "fishing" or "pets" && panel.Tabs.SelectedContent is ScrollViewer middle)
             {
-                middle.ScrollToVerticalOffset(middle.ScrollableHeight * 0.55);
+                middle.ScrollToVerticalOffset(middle.ScrollableHeight * (tabs[i] == "pets" ? 0.3 : 0.55));
                 await Wait(0.4);
-                SaveElement((FrameworkElement)panel.Content, "panel-fishing-middle.png");
+                SaveElement((FrameworkElement)panel.Content, $"panel-{tabs[i]}-middle.png");
                 middle.ScrollToHome();
             }
 
