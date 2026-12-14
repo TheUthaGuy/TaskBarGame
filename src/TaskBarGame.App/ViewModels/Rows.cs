@@ -221,7 +221,7 @@ public sealed class CollectionRow : ObservableObject
     public string CountText { get => _countText; private set => Set(ref _countText, value); }
     public string RewardText { get => _rewardText; private set => Set(ref _rewardText, value); }
 
-    /// <summary>"Max (Tier X): 2,000,000 · 3% of the way there".</summary>
+    /// <summary>"Max (Tier X): 500,000 · 3% of the way there".</summary>
     public string MaxText { get => _maxText; private set => Set(ref _maxText, value); }
 
     /// <summary>Every tier: how many it needs and what it gives (the row's tooltip).</summary>

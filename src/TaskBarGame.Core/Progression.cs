@@ -1,7 +1,8 @@
 namespace TaskBarGame.Core;
 
 /// <summary>
-/// Farming skill: earn XP from every harvest. Each level adds Harvest Fortune.
+/// Farming skill: earn XP from every harvest. Each level adds Harvest Fortune, and from
+/// <see cref="SpeedFromLevel"/> each level also adds Farming Speed.
 /// </summary>
 public static class FarmingSkill
 {
@@ -9,6 +10,15 @@ public static class FarmingSkill
 
     /// <summary>Harvest Fortune gained per Farming level.</summary>
     public const int FortunePerLevel = 4;
+
+    /// <summary>From this level on, each level also adds <see cref="SpeedPerLevel"/>% Farming Speed.</summary>
+    public const int SpeedFromLevel = 30;
+
+    /// <summary>Farming Speed (%) per level from <see cref="SpeedFromLevel"/>.</summary>
+    public const int SpeedPerLevel = 1;
+
+    /// <summary>Farming Speed (%) a Farming level gives: +1% for each level from 30 (+21% at 50).</summary>
+    public static int Speed(int level) => Math.Max(0, Math.Min(level, MaxLevel) - SpeedFromLevel + 1) * SpeedPerLevel;
 
     /// <summary>Coins rewarded when reaching a level = level * this.</summary>
     public const int CoinRewardPerLevel = 50;
@@ -55,8 +65,15 @@ public static class GardenProgression
 {
     public const int MaxLevel = 17;
 
-    /// <summary>Garden XP for breaking one crop.</summary>
+    /// <summary>Garden XP for breaking one crop of the lowest crops (Wheat to Melon).</summary>
     public const int XpPerBreak = 1;
+
+    /// <summary>
+    /// Garden XP for breaking one crop: 1, plus the crop's Farming XP ÷ 4 (rounded down). That's 1 for
+    /// Wheat to Melon, 2 for Cocoa Beans to Mushroom and 3 for Moonbloom, Wild Rose and Nether Wart, so
+    /// planting newer crops raises the Garden level faster.
+    /// </summary>
+    public static int XpPerBreakFor(CropDef crop) => XpPerBreak + crop.FarmingXp / 4;
 
     /// <summary>Total Garden XP needed to reach each level. Index = level.</summary>
     private static readonly long[] TotalXpForLevel =
@@ -139,7 +156,7 @@ public static class CollectionTiers
 
     /// <summary>Thresholds for Wheat. Other crops are scaled by how many items they drop.</summary>
     private static readonly long[] BaseThresholds =
-        { 200, 1_000, 4_000, 12_000, 30_000, 80_000, 200_000, 500_000, 1_000_000, 2_000_000 };
+        { 200, 1_000, 3_000, 8_000, 20_000, 50_000, 100_000, 200_000, 350_000, 500_000 };
 
     private static readonly Dictionary<string, long[]> ThresholdsByCrop =
         Crops.All.ToDictionary(c => c.Id, BuildThresholds);

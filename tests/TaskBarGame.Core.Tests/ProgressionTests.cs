@@ -17,6 +17,28 @@ public class ProgressionTests
     }
 
     [Fact]
+    public void Farming_levels_add_speed_from_level_30()
+    {
+        Assert.Equal(0, FarmingSkill.Speed(0));
+        Assert.Equal(0, FarmingSkill.Speed(29));
+        Assert.Equal(1, FarmingSkill.Speed(30));
+        Assert.Equal(21, FarmingSkill.Speed(FarmingSkill.MaxLevel));
+    }
+
+    [Fact]
+    public void Newer_crops_give_more_garden_xp_per_break()
+    {
+        Assert.Equal(1, GardenProgression.XpPerBreakFor(Crops.Wheat));
+        Assert.Equal(1, GardenProgression.XpPerBreakFor(Crops.Melon));
+        Assert.Equal(2, GardenProgression.XpPerBreakFor(Crops.Cocoa));
+        Assert.Equal(2, GardenProgression.XpPerBreakFor(Crops.Mushroom));
+        Assert.Equal(3, GardenProgression.XpPerBreakFor(Crops.Moonbloom));
+        Assert.Equal(3, GardenProgression.XpPerBreakFor(Crops.NetherWart));
+        for (int i = 1; i < Crops.All.Count; i++)
+            Assert.True(GardenProgression.XpPerBreakFor(Crops.All[i]) >= GardenProgression.XpPerBreakFor(Crops.All[i - 1]));
+    }
+
+    [Fact]
     public void Each_farming_level_costs_more_than_the_last()
     {
         for (int level = 1; level < FarmingSkill.MaxLevel; level++)
@@ -76,7 +98,8 @@ public class ProgressionTests
     [Fact]
     public void Every_collection_has_a_max_at_its_last_tier()
     {
-        Assert.Equal(2_000_000, CollectionTiers.MaxThreshold(Crops.Wheat));
+        Assert.Equal(500_000, CollectionTiers.MaxThreshold(Crops.Wheat));
+        Assert.Equal(2_500_000, CollectionTiers.MaxThreshold(Crops.Melon));
         foreach (var crop in Crops.All)
         {
             long max = CollectionTiers.MaxThreshold(crop);
