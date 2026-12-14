@@ -75,19 +75,21 @@ back, a popup tells you what they did.
   It comes from your Farming level, that crop's collection, its tool (and the tool's counter), armour and
   the Clover talisman.
 - **Farming Speed:** how fast the farmer walks the row, so how many crops they break a minute
-  (Swiftstep talisman, Straw and Harvester set bonuses).
+  (Swiftstep talisman, armour set bonuses, Farming levels from 30).
 - **Farming XP:** bonus Farming XP from every crop (Scholar's talisman, Verdant set bonus).
 - **Market sell price:** more coins when selling to the Market (Merchant's talisman). It doesn't apply
   to the Bazaar, or you could buy there and sell to the Market for free coins.
 
 ### Progression
 
-- **Farming skill (levels 0-50):** XP from every crop broken. Each level gives **+4 Harvest Fortune** and coins.
-- **Garden level (1-17):** Garden XP from every crop broken and every collection tier. Garden levels
-  unlock crops, upgrades and field expansions.
+- **Farming skill (levels 0-50):** XP from every crop broken. Each level gives **+4 Harvest Fortune** and coins,
+  and from level 30 each level also gives **+1% Farming Speed** (+21% at level 50).
+- **Garden level (1-17):** Garden XP from every crop broken and every collection tier. Newer crops give
+  more Garden XP per crop broken: 1 for Wheat to Melon, 2 for Cocoa Beans to Mushroom, and 3 for
+  Moonbloom, Wild Rose and Nether Wart. Garden levels unlock crops, upgrades and field expansions.
 - **Field:** starts at 10 crops and expands up to 24.
 - **Collections:** 10 tiers per crop, each giving +2 Fortune for that crop and Garden XP. The
-  Collections tab shows each crop's max (how many Tier X needs, from 2,000,000 Wheat to 10,000,000
+  Collections tab shows each crop's max (how many Tier X needs, from 500,000 Wheat to 2,500,000
   Melon) and how far you are towards it. Hover over a crop to see every tier.
 - **Packing:** 160 crops pack into 1 **Packed** crop, and 160 Packed into 1 **Dense** crop. Packed crops
   sell for the same as the crops inside, but you need them for crafting.
@@ -139,7 +141,7 @@ Every 1,000 crops a tool breaks adds +1 Fortune for that crop (up to +30).
 |---|---|---|---|
 | Straw | +4 | +5% Farming Speed | Packed Wheat (Garden 2) |
 | Harvester | +10 | +15 Fortune, +5% Farming Speed | Packed Pumpkin, Melon, Sugar Cane, Potato (Garden 6) |
-| Verdant | +20 | +25 Fortune, +10% Farming XP | Dense Cocoa, Cactus, Mushroom, Moonbloom (Garden 12-15) |
+| Verdant | +20 | +25 Fortune, +5% Farming Speed, +10% Farming XP | Dense Cocoa, Cactus, Mushroom, Moonbloom (Garden 12-15) |
 
 **Talismans:** four kinds, each upgraded Charm → Ring → Relic (+5 / +10 / +20). Owning one is enough.
 

@@ -193,6 +193,8 @@ public class GameEngineTests
         engine.State.Armour[ArmourSlot.Boots] = 3;
         Assert.Equal(3, engine.FullSetTier);
         Assert.Equal(Armour.SetBonus(3).Xp, engine.XpPercent);
+        Assert.True(Armour.SetBonus(3).Speed >= Armour.SetBonus(2).Speed, "the best set is never slower");
+        Assert.Equal(Armour.SetBonus(3).Speed, engine.SpeedPercent);
         Assert.Equal(4 * Armour.Fortune(3) + Armour.SetBonus(3).Fortune, engine.EquipmentBonus.Fortune);
     }
 
@@ -468,6 +470,42 @@ public class GameEngineTests
         var farming = Assert.Single(levelUps, l => l.Skill == SkillKind.Farming);
         Assert.Equal(1, farming.NewLevel);
         Assert.Equal(FarmingSkill.CoinRewardPerLevel, engine.State.Coins);
+    }
+
+    [Fact]
+    public void Farming_level_30_and_up_adds_farming_speed()
+    {
+        var engine = NewEngine();
+        engine.State.FarmingXp = FarmingSkill.TotalXpFor(30) - 1;
+        Assert.Equal(0, engine.SpeedPercent);
+        var levelUps = new List<LevelUp>();
+        engine.LeveledUp += levelUps.Add;
+
+        GrowAll(engine);
+        engine.Break(0, handBreak: false);
+
+        var farming = Assert.Single(levelUps, l => l.Skill == SkillKind.Farming);
+        Assert.Equal(30, farming.NewLevel);
+        Assert.Contains("+1% Farming Speed", farming.Rewards);
+        Assert.Equal(1, engine.SpeedPercent);
+
+        engine.State.FarmingXp = FarmingSkill.TotalXpFor(FarmingSkill.MaxLevel);
+        Assert.Equal(21, engine.SpeedPercent);
+        Assert.Equal(GameEngine.BaseFarmerSpeed * 1.21, engine.FarmerSpeed, precision: 6);
+    }
+
+    [Fact]
+    public void Newer_crops_give_more_garden_xp_when_broken()
+    {
+        var engine = RichEngine();
+        Assert.True(engine.PlantField(Crops.NetherWart.Id));
+        long before = engine.State.GardenXp;
+
+        GrowAll(engine);
+        var result = engine.Break(0, handBreak: false)!;
+
+        Assert.Equal(3, result.GardenXp);
+        Assert.Equal(before + 3, engine.State.GardenXp);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 # Progression simulator for farming, the Garden level and crop collections.
 # A Python port of the rules in TaskBarGame.Core (fishing-update branch, December 2026),
 # used for docs/balance/skill-progression-review.md. Run: python3 tools/balance/farming_sim.py
-# run(P) takes overrides of DEF, e.g. run(dict(gxp_break_fn=lambda c: 1 + C[c]["xp"] // 4)).
+# DEF holds the current rules; run(BEFORE) gives the rules before the pacing changes.
 import math, copy, sys, json
 
 # ---- data copied from TaskBarGame.Core (fishing-update branch) ----
@@ -16,9 +16,17 @@ DEF = dict(
  fxp_next=lambda l: 100+50*l*l, fl_max=50, fortune_per_fl=4, coin_per_fl=50,
  gl_table=[0,0,400,1800,5000,11000,20000,34000,54000,82000,120000,170000,234000,314000,414000,540000,700000,900000],
  gxp_per_break=1, gxp_per_tier=50,
- coll_base=[200,1000,4000,12000,30000,80000,200000,500000,1000000,2000000], fortune_per_tier=2,
+ coll_base=[200,1000,3000,8000,20000,50000,100000,200000,350000,500000], fortune_per_tier=2,
  crop_xp_mult=1.0, base_speed=2.5,
  visitor_fxp_div=4, visitor_value=300,
+ speed_from_fl=30, speed_per_fl=1,
+ gxp_break_fn=lambda c: 1 + C[c]['xp'] // 4,
+ verdant_speed=5,
+)
+# The rules before the December 2026 pacing changes, for comparisons: run(BEFORE).
+BEFORE=dict(
+ coll_base=[200,1000,4000,12000,30000,80000,200000,500000,1000000,2000000],
+ gxp_break_fn=lambda c: 1, verdant_speed=0, speed_per_fl=0,
 )
 PACK=160; DENSE=160*160
 def round_nice(v):
@@ -27,7 +35,7 @@ def round_nice(v):
 
 EXPANSIONS=[(12,500,2),(14,2500,4),(16,10000,6),(18,40000,8),(20,120000,11),(24,400000,14)]
 TOOL_F=[0,10,30,60]; ARM_F=[0,4,10,20]
-SET={1:dict(speed=5),2:dict(fortune=15,speed=5),3:dict(fortune=25,xp=10)}
+SET={1:dict(speed=5),2:dict(fortune=15,speed=5),3:dict(fortune=25,xp=10)}  # Verdant speed: DEF['verdant_speed']
 TAL=[0,5,10,20]; TAL_STAT={"Clover":"fortune","Swiftstep":"speed","Merchant":"sell","Scholar":"xp"}
 RARE=[("clover",5000,dict(fortune=5)),("seed",20000,dict(speed=3)),("coin",40000,dict(sell=5)),
       ("horseshoe",60000,dict(xp=5)),("star",150000,dict(fortune=10)),("acorn",400000,dict(speed=5,xp=5))]
@@ -83,9 +91,11 @@ def run(P=DEF, hours=400, dt=20.0, verbose=False):
         cur=(S['tool'][tg] if k=="Tool" else S['arm'][tg] if k=="Armour" else S['tal'][tg]); return cur==ti-1
     def bonus():
         b=dict(fortune=0,speed=0,sell=0,xp=0)
+        b['speed']+=max(0,FL(S['fxp'])-P['speed_from_fl']+1)*P['speed_per_fl']
         for s,t in S['arm'].items(): b['fortune']+=ARM_F[t]
         fs=min(S['arm'].values())
         for k,v in SET.get(fs,{}).items(): b[k]+=v
+        if fs==3: b['speed']+=P['verdant_speed']
         for f,t in S['tal'].items(): b[TAL_STAT[f]]+=TAL[t]
         for rid,one,bb in RARE:
             if rid in S['rare']:
@@ -148,7 +158,7 @@ def run(P=DEF, hours=400, dt=20.0, verbose=False):
         g_add=n*P['gxp_per_break']+sum(P['gxp_per_tier']*t for t in range(before_t+1,after_t+1))
         if after_t==10: mark(f"Max collection {crop}")
         add=lambda k,v:S['src'].__setitem__(k,S['src'].get(k,0)+v)
-        gb=n*(P['gxp_break_fn'](crop) if 'gxp_break_fn' in P else P['gxp_per_break']); g_add+=gb-n*P['gxp_per_break']
+        gb=n*P['gxp_break_fn'](crop); g_add+=gb-n*P['gxp_per_break']
         add('g_break',gb); add('g_tier',g_add-gb)
         f_add=n*C[crop]['xp']*P['crop_xp_mult']*(1+b['xp']/100)
         S['breaks']+=n
@@ -175,5 +185,6 @@ def run(P=DEF, hours=400, dt=20.0, verbose=False):
         S['t']+=dt
     return M,S
 if __name__=="__main__":
-    M,S=run()
-    for k,v in sorted(M.items(),key=lambda x:x[1]): print(f"{v:8.1f} h  {k}")
+    old,_=run(BEFORE); new,_=run()
+    for k,v in sorted(new.items(),key=lambda x:x[1]):
+        o=old.get(k); print(f"{k:28s} before {o if o is None else round(o,1)!s:>6} h   now {v:6.1f} h")

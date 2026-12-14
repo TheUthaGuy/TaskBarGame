@@ -1,6 +1,32 @@
 # Skill progression pace review
 
-December 2026. Measured on the `fishing-update` branch. No game code was changed.
+December 2026. First measured on the `fishing-update` branch.
+
+## What changed
+
+Suggestions 1 to 4 below are now in the game:
+
+- Garden XP per crop broken is 1 for Wheat to Melon, 2 for Cocoa Beans to Mushroom, and 3 for Moonbloom, Wild Rose and Nether Wart.
+- Collections top out at 500,000 Wheat (2,500,000 Melon) instead of 2,000,000 (10,000,000).
+- The Verdant set bonus also gives +5% Farming Speed.
+- From Farming 30, each Farming level also gives +1% Farming Speed (+21% at 50).
+
+Simulated the same way (`python3 tools/balance/farming_sim.py` prints both columns):
+
+| Milestone | Before | Now |
+| --- | --- | --- |
+| Garden 10 | 11.9 h | 8.9 h |
+| Garden 14, field 24 | 38.4 h | 24.6 h |
+| Garden 15 | 48.7 h | 29.8 h |
+| Verdant set | 49.8 h | 30.7 h |
+| Farming 50 | 40.3 h | 33.7 h |
+| Garden 16 | 62.0 h | 34.0 h |
+| Garden 17, all gear | 78.8 h | 39.3 h |
+| One collection maxed (endgame gear) | 35.7 h | about 8.5 h |
+
+Nothing in the first 8 hours moves. The late game is about twice as fast, and Garden 17 now comes about 5 hours after Farming 50 instead of 38. Saves carry over: collections keep their counts, so players with big collections jump to their new tiers (and their Fortune) the next time they break that crop. Suggestion 5 (a late coin sink) is still open.
+
+The rest of this page is the review as first written, with the numbers from before the change.
 
 ## Summary
 

@@ -96,7 +96,7 @@ public static class Armour
     {
         1 => new StatBonus(Speed: 5),
         2 => new StatBonus(Fortune: 15, Speed: 5),
-        3 => new StatBonus(Fortune: 25, Xp: 10),
+        3 => new StatBonus(Fortune: 25, Speed: 5, Xp: 10),
         _ => new StatBonus(),
     };
 }

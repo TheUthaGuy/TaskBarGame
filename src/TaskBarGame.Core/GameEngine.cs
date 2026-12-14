@@ -181,8 +181,11 @@ public sealed partial class GameEngine
         }
     }
 
-    /// <summary>Equipment plus the garden (Composter upgrades and running boosts), rare finds, the weather and your farming pet.</summary>
-    public StatBonus TotalBonus => EquipmentBonus + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune);
+    /// <summary>
+    /// Equipment, your Farming level's speed, the garden (Composter upgrades and running boosts), rare
+    /// finds, the weather and your farming pet.
+    /// </summary>
+    public StatBonus TotalBonus => EquipmentBonus + new StatBonus(Speed: FarmingSkill.Speed(FarmingLevel)) + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune);
 
     public int SpeedPercent => TotalBonus.Speed;
     public int SellPercent => TotalBonus.Sell;
@@ -651,7 +654,7 @@ public sealed partial class GameEngine
         RollPet(PetSource.Crops, tile, crop);
 
         int tierAfter = GetCollectionTier(crop);
-        long gardenXp = GardenProgression.XpPerBreak;
+        long gardenXp = GardenProgression.XpPerBreakFor(crop);
         for (int tier = tierBefore + 1; tier <= tierAfter; tier++)
             gardenXp += (long)CollectionTiers.GardenXpPerTier * tier;
 
@@ -687,8 +690,10 @@ public sealed partial class GameEngine
         var rewards = new List<string>
         {
             $"+{(newLevel - oldLevel) * FarmingSkill.FortunePerLevel} Harvest Fortune",
-            $"+{coins:N0} coins",
         };
+        int speed = FarmingSkill.Speed(newLevel) - FarmingSkill.Speed(oldLevel);
+        if (speed > 0) rewards.Add($"+{speed}% Farming Speed");
+        rewards.Add($"+{coins:N0} coins");
         if (!_quiet) LeveledUp?.Invoke(new LevelUp(SkillKind.Farming, oldLevel, newLevel, rewards));
     }
 

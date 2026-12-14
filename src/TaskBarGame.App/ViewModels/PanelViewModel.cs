@@ -389,7 +389,7 @@ public sealed partial class PanelViewModel : ObservableObject
             GardenNextText = (unlocks.Count > 0
                     ? $"Level {level + 1} unlocks {string.Join(", ", unlocks)}. "
                     : $"Level {level + 1}: keep farming! ")
-                + "Every crop you break gives Garden XP, and collection tiers give more.";
+                + "Every crop you break gives Garden XP (newer crops give more), and collection tiers give more.";
         }
 
         var crop = Engine.FieldCrop;
@@ -430,7 +430,9 @@ public sealed partial class PanelViewModel : ObservableObject
             long end = FarmingSkill.TotalXpFor(level + 1);
             FarmingXpText = $"{Format.Number((long)(xp - start))} / {Format.Number(end - start)} XP";
             FarmingProgress = FarmingSkill.ProgressToNext(xp);
-            FarmingNextText = $"Level {level + 1} gives +{FarmingSkill.FortunePerLevel} Harvest Fortune and "
+            int speed = FarmingSkill.Speed(level + 1) - FarmingSkill.Speed(level);
+            FarmingNextText = $"Level {level + 1} gives +{FarmingSkill.FortunePerLevel} Harvest Fortune, "
+                              + (speed > 0 ? $"+{speed}% Farming Speed, " : "")
                               + $"{Format.Number((long)(level + 1) * FarmingSkill.CoinRewardPerLevel)} coins.";
         }
 
