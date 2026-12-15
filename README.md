@@ -346,10 +346,26 @@ while the game is closed too.
 | Thunderjaw | Epic | Any lake, in a thunderstorm | 12 | 1,250 | 1-2 Charged Fin, and a Tide Gem 1 time in 12 |
 
 Creature Chance comes from your Fishing level (4% from level 5), better rods, Rumble Bait, fog (+2%) and
-thunderstorms (+3%). Creatures speed up Fishing levels: level 50 now takes about 38 hours of fishing at
-Willow Lake instead of about 48 (see [`docs/balance/lake-creatures.md`](docs/balance/lake-creatures.md)).
+thunderstorms (+3%). Together with prize fish (below), creatures speed up Fishing levels: level 50 now
+takes about 35 hours of fishing at Willow Lake instead of about 48, in line with Farming 50 (see
+[`docs/balance/lake-creatures.md`](docs/balance/lake-creatures.md)).
 
 ![A Reed Serpent on the line at Willow Lake, with its health bar half gone](docs/screenshots/strip-lake-creature.png)
+
+#### Prize fish and the trophy wall
+
+Some fish come up bigger than usual. A **Fine ★**, **Prize ★★** or **Record ★★★** fish gives more
+Fishing XP, and a collector pays a coin bonus on top of the fish itself. Higher Fishing levels find
+them more often (twice as often at level 50). The best grade of each fish is shown with its stars in the
+catch log, and goes on your **trophy wall**, which gives Fishing Speed for good.
+
+| Grade | Chance per fish (level 0 → 50) | Fishing XP | Collector's bonus | Trophy wall |
+|---|---|---|---|---|
+| Fine ★ | 8% → 16% | 1.5x | 2x the fish's Market price | – |
+| Prize ★★ | 1.5% → 3% | 3x | 5x | +1 Fishing Speed |
+| Record ★★★ | 0.2% → 0.4% | 8x | 15x | +3 Fishing Speed |
+
+Only the best grade of each fish counts on the wall, so a Record Golden Carp is worth chasing.
 
 **Rusty Rowan** runs a junk shop at Driftwood Cove (he stands on the jetty at the end of the cove). Once
 you've bought the boat trip, he trades the junk you fish up there for bait, treasure (canvas, hooks, line,

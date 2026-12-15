@@ -366,6 +366,9 @@ public sealed class FishingState
     /// <summary>Cosmetics bought from Rusty Rowan.</summary>
     public HashSet<string> OwnedCosmetics { get; set; } = new();
 
+    /// <summary>The best grade caught of each fish, by item id (only Fine and better are kept): the trophy wall.</summary>
+    public Dictionary<string, CatchQuality> Trophies { get; set; } = new();
+
     /// <summary>Lake creatures landed, by creature id.</summary>
     public Dictionary<string, long> Creatures { get; set; } = new();
 
@@ -376,6 +379,10 @@ public sealed class FishingState
     {
         Armour ??= new();
         Creatures ??= new();
+        Trophies ??= new();
+        foreach (var key in Trophies.Keys.ToList())
+            if (!Items.TryGet(key, out var fish) || fish.Kind != ItemKind.Fish
+                || Trophies[key] is <= CatchQuality.Normal or > CatchQuality.Record) Trophies.Remove(key);
         foreach (var key in Creatures.Keys.ToList())
             if (LakeCreatures.Find(key) is null || Creatures[key] <= 0) Creatures.Remove(key);
         BoatTrips ??= new();

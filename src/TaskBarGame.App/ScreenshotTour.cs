@@ -130,6 +130,10 @@ internal sealed class ScreenshotTour
             if (caught > 0) fishing.Caught[id] = caught;
         }
         fishing.Creatures["boglurker"] = 5;
+        fishing.Trophies["perch"] = CatchQuality.Prize;
+        fishing.Trophies["carp"] = CatchQuality.Fine;
+        fishing.Trophies["trout"] = CatchQuality.Record;
+        fishing.Trophies["pike"] = CatchQuality.Fine;
         fishing.Creatures["reedserpent"] = 1;
 
         // Pets, pests and the weather: rain now, a thunderstorm on the way, a mouse and a frog out.

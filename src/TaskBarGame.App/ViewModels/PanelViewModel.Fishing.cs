@@ -40,6 +40,9 @@ public sealed partial class PanelViewModel
     private string _creaturesTitle = "";
     private string _creaturesText = "";
     public string CreaturesTitle { get => _creaturesTitle; private set => Set(ref _creaturesTitle, value); }
+
+    private string _catchLogText = "";
+    public string CatchLogText { get => _catchLogText; private set => Set(ref _catchLogText, value); }
     public string CreaturesText { get => _creaturesText; private set => Set(ref _creaturesText, value); }
     public IReadOnlyList<FishCollectionRow> FishCollectionRows { get; private set; } = Array.Empty<FishCollectionRow>();
     public IReadOnlyList<FishingSettingRow> FishingSettings { get; private set; } = Array.Empty<FishingSettingRow>();
@@ -229,6 +232,13 @@ public sealed partial class PanelViewModel
 
         int caught = CatchLogRows.Count(r => Engine.TimesCaught(r.Item) > 0);
         CatchLogTitle = $"Catch log: {caught} of {CatchLogRows.Count} found";
+        string Grade(CatchQuality q) => $"{CatchQualities.Stars(q)} {q} ({Engine.QualityChance(q):0.##}%)";
+        int trophies = Engine.State.Fishing.Trophies.Count(t => t.Value >= CatchQuality.Prize);
+        CatchLogText = "Everything you've ever reeled in. Catch something new to fill a ???.\n"
+                       + $"Some fish come up bigger: {string.Join(", ", CatchQualities.Grades.Select(Grade))} at your level. "
+                       + "They give more Fishing XP and a collector pays a bonus. The best of each fish goes on your trophy wall: "
+                       + $"+{CatchQualities.TrophySpeed(CatchQuality.Prize)} Fishing Speed for a Prize, +{CatchQualities.TrophySpeed(CatchQuality.Record)} for a Record"
+                       + (trophies > 0 ? $" (now {trophies} trophies, +{Engine.TrophySpeed} Fishing Speed)." : ".");
         foreach (var row in CatchLogRows) row.Update();
     }
 }
@@ -462,6 +472,11 @@ public sealed class CatchLogRow : ObservableObject
     private ImageSource? _icon;
     private string _name = "";
     private string _countText = "";
+    private string _starsText = "";
+    private Brush _starsBrush = Brushes.Transparent;
+
+    private static readonly Brush[] GradeBrushes = Enum.GetValues<CatchQuality>()
+        .Select(q => Format.Brush(CatchQualities.ColorHex(q))).ToArray();
 
     public CatchLogRow(GameHost host, ItemDef item)
     {
@@ -474,8 +489,15 @@ public sealed class CatchLogRow : ObservableObject
     public string Name { get => _name; private set => Set(ref _name, value); }
     public string CountText { get => _countText; private set => Set(ref _countText, value); }
 
+    /// <summary>The best grade caught of this fish, as stars ("" if none better than Normal).</summary>
+    public string StarsText { get => _starsText; private set => Set(ref _starsText, value); }
+    public Brush StarsBrush { get => _starsBrush; private set => Set(ref _starsBrush, value); }
+
     public void Update()
     {
+        var best = _host.Engine.BestQuality(Item);
+        StarsText = CatchQualities.Stars(best);
+        StarsBrush = GradeBrushes[(int)best];
         long caught = _host.Engine.TimesCaught(Item);
         Icon = caught > 0 ? _host.Sprites.ItemIcon(Item) : _host.Sprites.UnknownIcon(Item.Fishing!);
         Name = caught > 0 ? Item.Name : "???";

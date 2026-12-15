@@ -622,8 +622,7 @@
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding CatchLogTitle}" Style="{StaticResource H3}" />
-                                    <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8"
-                                               Text="Everything you've ever reeled in. Catch something new to fill a ???." />
+                                    <TextBlock Text="{Binding CatchLogText}" Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8" TextWrapping="Wrap" />
                                     <ItemsControl ItemsSource="{Binding CatchLogRows}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -636,6 +635,8 @@
                                                     <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="32" Height="32" />
                                                     <TextBlock Text="{Binding Name}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding CountText}" Foreground="{StaticResource GoldBrush}" FontSize="10" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="{Binding StarsText}" Foreground="{Binding StarsBrush}" FontSize="10" HorizontalAlignment="Center"
+                                                               Visibility="{Binding StarsText, Converter={StaticResource TextToVisibility}}" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

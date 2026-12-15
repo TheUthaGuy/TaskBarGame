@@ -9,6 +9,9 @@ namespace TaskBarGame.Core;
 /// <param name="BaitRanOut">That was the last of the chosen bait.</param>
 /// <param name="AutoSoldCoins">Coins from selling it straight away (auto-sell is on for it).</param>
 /// <param name="Creature">A lake creature was landed: <paramref name="Item"/> is its drop.</param>
+/// <param name="Quality">How good the fish is (Normal for everything that isn't a fish).</param>
+/// <param name="QualityCoins">The collector's coin bonus for a Fine, Prize or Record fish.</param>
+/// <param name="NewTrophy">The first fish of this grade (or better) of its kind: it goes on the trophy wall.</param>
 public sealed record CatchResult(
     ItemDef Item,
     long Count,
@@ -19,7 +22,10 @@ public sealed record CatchResult(
     ItemDef? Bait,
     bool BaitRanOut = false,
     long AutoSoldCoins = 0,
-    CreatureCatch? Creature = null);
+    CreatureCatch? Creature = null,
+    CatchQuality Quality = CatchQuality.Normal,
+    long QualityCoins = 0,
+    bool NewTrophy = false);
 
 /// <summary>A fish collection reached a new tier.</summary>
 public sealed record FishCollectionTierUp(FishingItemDef Fish, int NewTier);
@@ -156,6 +162,7 @@ public sealed partial class GameEngine
         foreach (var slot in Armour.Slots)
             sources.Add((FishingArmour.Name(slot, GetFishingArmourTier(slot)), FishingArmour.Bonus(GetFishingArmourTier(slot))));
         sources.Add(($"{FishingArmour.SetName(FullFishingSetTier)} set bonus", FishingArmour.SetBonus(FullFishingSetTier)));
+        if (TrophySpeed > 0) sources.Add(($"Trophy wall ({State.Fishing.Trophies.Count(t => t.Value >= CatchQuality.Prize)} trophies)", new FishingBonus(Speed: TrophySpeed)));
         int tiers = FishCollectionTiers;
         sources.Add(($"Fish collections ({tiers} tier{(tiers == 1 ? "" : "s")})", new FishingBonus(Treasure: tiers * FishCollections.TreasurePerTier)));
         if (ActiveBait is { } bait) sources.Add((bait.Name, Baits.Bonus[bait.Id]));
@@ -211,6 +218,27 @@ public sealed partial class GameEngine
     /// used up by that catch, and ignored if the creature doesn't live in the lake fished on.
     /// </summary>
     public LakeCreatureDef? NextCatchCreature { get; set; }
+
+    /// <summary>The chance in percent that a fish is this grade, at your Fishing level.</summary>
+    public double QualityChance(CatchQuality quality) => CatchQualities.Chance(quality, FishingLevel);
+
+    private CatchQuality RollQuality()
+    {
+        double roll = _rng.NextDouble() * 100;
+        foreach (var grade in CatchQualities.Grades.Reverse())
+        {
+            double chance = QualityChance(grade);
+            if (roll < chance) return grade;
+            roll -= chance;
+        }
+        return CatchQuality.Normal;
+    }
+
+    /// <summary>The best grade of a fish you've ever caught (Normal if none better).</summary>
+    public CatchQuality BestQuality(ItemDef item) => State.Fishing.Trophies.GetValueOrDefault(item.Id);
+
+    /// <summary>Fishing Speed from the trophy wall: every Prize and Record fish you've ever caught.</summary>
+    public int TrophySpeed => State.Fishing.Trophies.Values.Sum(CatchQualities.TrophySpeed);
 
     /// <summary>How many of a lake creature you've landed.</summary>
     public long TimesLanded(LakeCreatureDef creature) => State.Fishing.Creatures.GetValueOrDefault(creature.Id);
@@ -325,6 +353,7 @@ public sealed partial class GameEngine
         long count = 1;
         double xp;
         bool treasure = false, great = false;
+        var quality = CatchQuality.Normal;
         CreatureCatch? creature = null;
         var forced = NextCatchCreature is { } next && LakeCreatures.In(lake).Contains(next) ? next : null;
         NextCatchCreature = null;
@@ -359,6 +388,11 @@ public sealed partial class GameEngine
             item = entry.Item;
             if (_rng.NextDouble() * 100 < doubleChance) count = 2;
             xp = entry.Xp * count;
+            if (item.Kind == ItemKind.Fish)
+            {
+                quality = RollQuality();
+                xp *= CatchQualities.XpMultiplier(quality);
+            }
         }
 
         bool first = TimesCaught(item) == 0;
@@ -385,7 +419,23 @@ public sealed partial class GameEngine
             State.Fishing.Xp += (double)tier * FishCollections.FishingXpPerTier;
 
         bool ranOut = bait is not null && GetItem(bait) == 0;
-        var result = new CatchResult(item, count, xp, treasure, great, first, bait, ranOut, soldCoins, creature);
+        // A Fine, Prize or Record fish: a collector pays a bonus, and the first of its grade goes on the trophy wall.
+        long qualityCoins = 0;
+        bool newTrophy = false;
+        if (quality != CatchQuality.Normal)
+        {
+            qualityCoins = (long)Math.Round(MarketPrice(item) * CatchQualities.CoinMultiplier(quality));
+            State.Coins += qualityCoins;
+            State.Stats.CoinsEarned += qualityCoins;
+            if (quality > BestQuality(item))
+            {
+                State.Fishing.Trophies[item.Id] = quality;
+                newTrophy = true;
+            }
+        }
+
+        var result = new CatchResult(item, count, xp, treasure, great, first, bait, ranOut, soldCoins, creature,
+            quality, qualityCoins, newTrophy);
         if (!_quiet)
         {
             Caught?.Invoke(result);

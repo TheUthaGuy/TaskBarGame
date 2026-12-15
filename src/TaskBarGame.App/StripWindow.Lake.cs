@@ -450,6 +450,12 @@ public partial class StripWindow
             AddTextFloater($"+{Format.Number(result.FishingXp, 1)} Fishing XP", x, _tileTop + _fontSize, FishingBrush, delay: 0.15);
             if (result.AutoSoldCoins > 0)
                 AddTextFloater($"+{Format.Number(result.AutoSoldCoins)} coins", x, _tileTop + 2 * _fontSize, GoldBrush, delay: 0.3);
+            if (result.Quality != CatchQuality.Normal)
+            {
+                var gradeBrush = Format.Brush(CatchQualities.ColorHex(result.Quality));
+                AddTextFloater($"{result.Quality.ToString().ToUpperInvariant()} {CatchQualities.Stars(result.Quality)}", x, _tileTop - 6 * _unit - _fontSize, gradeBrush, life: 2);
+                AddTextFloater($"+{Format.Number(result.QualityCoins)} coins (collector)", x, _tileTop + 2 * _fontSize, GoldBrush, delay: 0.3);
+            }
             if (result.Creature?.RareDrop is { } rare)
                 AddTextFloater($"+1 {rare.Name}", x, _tileTop - 6 * _unit - _fontSize, GoldBrush, life: 2);
         }
@@ -464,6 +470,13 @@ public partial class StripWindow
             string body = $"{item.Name}! {item.Fishing?.Description}" + (result.First ? " It's new in your catch log." : "");
             QueueToast(result.Great ? "GREAT CATCH!" : "GOOD CATCH!", body.Trim(), GoldBrush, 6, PopupKind.Treasure,
                 ("See what it makes", () => OpenPanelOn("FishingTab")));
+        }
+        else if (result.NewTrophy && result.Quality >= CatchQuality.Prize)
+        {
+            int speed = CatchQualities.TrophySpeed(result.Quality);
+            QueueToast($"NEW TROPHY: {result.Quality.ToString().ToUpperInvariant()} {item.Name.ToUpperInvariant()} {CatchQualities.Stars(result.Quality)}",
+                $"The biggest {item.Name} you've caught goes on your trophy wall: +{speed} Fishing Speed for good. A collector paid {Format.Coins(result.QualityCoins)} for a look.",
+                Format.Brush(CatchQualities.ColorHex(result.Quality)), 6, PopupKind.Treasure, ("See your trophies", () => OpenPanelOn("FishingTab")));
         }
         else if (result.First && result.Creature is null)
         {
