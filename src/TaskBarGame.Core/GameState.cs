@@ -366,12 +366,18 @@ public sealed class FishingState
     /// <summary>Cosmetics bought from Rusty Rowan.</summary>
     public HashSet<string> OwnedCosmetics { get; set; } = new();
 
+    /// <summary>Lake creatures landed, by creature id.</summary>
+    public Dictionary<string, long> Creatures { get; set; } = new();
+
     public long Catches { get; set; }
     public long Treasures { get; set; }
 
     public void Normalize()
     {
         Armour ??= new();
+        Creatures ??= new();
+        foreach (var key in Creatures.Keys.ToList())
+            if (LakeCreatures.Find(key) is null || Creatures[key] <= 0) Creatures.Remove(key);
         BoatTrips ??= new();
         Caught ??= new();
         OwnedCosmetics ??= new();

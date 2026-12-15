@@ -122,12 +122,15 @@ internal sealed class ScreenshotTour
             ("lilypad", 30, 80), ("clay", 22, 60), ("inksac", 18, 40), ("mackerel", 12, 30), ("seabass", 2, 3),
             ("waxedcanvas", 3, 9), ("brasshook", 2, 6), ("spool", 1, 4), ("riverpearl", 1, 1),
             ("tincan", 14, 25), ("soggyboot", 9, 18), ("tanglednet", 7, 12), ("brokenbottle", 5, 10),
-            ("wrigglerbait", 140, 0), ("glimmerbait", 25, 0),
+            ("wrigglerbait", 140, 0), ("glimmerbait", 25, 0), ("rumblebait", 20, 0),
+            ("lurkerhide", 3, 7), ("reedscale", 1, 2),
         })
         {
             state.Inventory[id] = held;
             if (caught > 0) fishing.Caught[id] = caught;
         }
+        fishing.Creatures["boglurker"] = 5;
+        fishing.Creatures["reedserpent"] = 1;
 
         // Pets, pests and the weather: rain now, a thunderstorm on the way, a mouse and a frog out.
         state.Weather.Current = WeatherKind.Rain;
@@ -191,6 +194,12 @@ internal sealed class ScreenshotTour
         SaveStrip("strip-lake.png");
         await NextPhase(AnglerPhase.Reeling, 0.45, TimeSpan.FromSeconds(5));
         SaveStrip("strip-lake-catch.png");
+
+        // A lake creature on the line: a Reed Serpent rising out of Willow Lake, half beaten.
+        _host.Engine.NextCatchCreature = LakeCreatures.ReedSerpent;
+        await NextPhase(AnglerPhase.Fighting, 0.45, TimeSpan.FromSeconds(40));
+        SaveStrip("strip-lake-creature.png");
+        await NextPhase(AnglerPhase.Resting, 0.1, TimeSpan.FromSeconds(10));
 
         // Driftwood Cove, with Rusty Rowan on his jetty.
         _host.Engine.TravelTo(Places.DriftwoodCove.Id, out _);

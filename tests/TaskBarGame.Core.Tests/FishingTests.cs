@@ -393,7 +393,8 @@ public class FishingTests
             phases.Add(angler.Phase);
         }
 
-        Assert.Equal(Enum.GetValues<AnglerPhase>().ToHashSet(), phases);
+        // Fighting only happens when a lake creature bites (from Fishing 5).
+        Assert.Equal(Enum.GetValues<AnglerPhase>().Where(p => p != AnglerPhase.Fighting).ToHashSet(), phases);
         Assert.InRange(caught.Count, 600 / engine.CatchCycleSeconds - 3, 600 / engine.CatchCycleSeconds + 3);
         Assert.InRange(angler.BobberAt, AnglerAgent.NearestCast, engine.FieldLength);
     }
@@ -536,7 +537,7 @@ public class FishingTests
     [Fact]
     public void Auto_sell_keeps_what_your_next_upgrades_need()
     {
-        var engine = AtWillowLake(new SequenceRandom(0.5, 0.3, 0.99), fishingLevel: 10); // Carp
+        var engine = AtWillowLake(new SequenceRandom(0.99, 0.5, 0.3, 0.99), fishingLevel: 10); // no creature, no treasure, Carp
         Give(engine, FishingItems.Carp, 50);
         engine.SetAutoSell(Items.Of(FishingItems.Carp), true);
         engine.Catch();

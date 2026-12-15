@@ -199,6 +199,7 @@ public partial class StripWindow : Window
         };
         Engine.Travelled += RequestLayout;
         _host.Angler.Caught += OnCaught;
+        _host.Angler.CreatureSurfaced += OnCreatureSurfaced;
         Engine.FishCollectionTierReached += OnFishCollectionTier;
         Engine.VisitorArrived += OnVisitorArrived;
         Engine.RareFound += OnRareFound;
@@ -1465,7 +1466,8 @@ public partial class StripWindow : Window
             ? $"Your farmer reeled in {Format.Number(report.Catches)} catches while you were away "
               + $"({Format.Duration(report.Away.TotalSeconds)}): +{Format.Number(report.FishCaught)} items, "
               + $"+{Format.Number((long)report.FishingXp)} Fishing XP"
-              + (report.Treasures > 0 ? $", {Format.Number(report.Treasures)} treasure." : ".")
+              + (report.Treasures > 0 ? $", {Format.Number(report.Treasures)} treasure" : "")
+              + (report.CreaturesLanded > 0 ? $", {Format.Number(report.CreaturesLanded)} lake creature{(report.CreaturesLanded == 1 ? "" : "s")} landed." : ".")
             : $"Your farmer broke {Format.Number(report.Breaks)} crops while you were away "
               + $"({Format.Duration(report.Away.TotalSeconds)}): +{Format.Number(report.Drops)} items, "
               + $"+{Format.Number((long)report.FarmingXp)} Farming XP.";

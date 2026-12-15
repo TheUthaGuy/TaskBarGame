@@ -79,6 +79,8 @@ public static class FishingItems
         "+20% Double Catch chance. One is used up on every catch.");
     public static readonly FishingItemDef GlowwormBait = new("glowwormbait", "Glowworm Bait", ItemKind.Bait, 30, "bait", "#7FCF5A",
         "+50 Fishing Speed. One is used up on every catch.");
+    public static readonly FishingItemDef RumbleBait = new("rumblebait", "Rumble Bait", ItemKind.Bait, 40, "bait", "#B58AE8",
+        "+5% Creature Chance. One is used up on every catch.");
 
     /// <summary>Everything, in the order the Inventory and Bazaar show them.</summary>
     public static readonly IReadOnlyList<FishingItemDef> All = new[]
@@ -89,19 +91,19 @@ public static class FishingItems
         LilyPad, Clay, InkSac, Sponge,
         WaxedCanvas, BrassHook, SpoolOfLine, RiverPearl, TideGem,
         TinCan, SoggyBoot, TangledNet, BrokenBottle, RustyAnchor,
-        WrigglerBait, GlimmerBait, TwinBait, GlowwormBait,
+        WrigglerBait, GlimmerBait, TwinBait, GlowwormBait, RumbleBait,
     };
 
     public static FishingItemDef? Find(string? id) => All.FirstOrDefault(i => i.Id == id);
 }
 
-/// <summary>Bonuses to the fishing stats. Treasure and DoubleCatch are percentages.</summary>
-public readonly record struct FishingBonus(int Speed = 0, double Treasure = 0, double DoubleCatch = 0)
+/// <summary>Bonuses to the fishing stats. Treasure, DoubleCatch and Creature are percentages.</summary>
+public readonly record struct FishingBonus(int Speed = 0, double Treasure = 0, double DoubleCatch = 0, double Creature = 0)
 {
-    public bool IsEmpty => Speed == 0 && Treasure == 0 && DoubleCatch == 0;
+    public bool IsEmpty => Speed == 0 && Treasure == 0 && DoubleCatch == 0 && Creature == 0;
 
     public static FishingBonus operator +(FishingBonus a, FishingBonus b) =>
-        new(a.Speed + b.Speed, a.Treasure + b.Treasure, a.DoubleCatch + b.DoubleCatch);
+        new(a.Speed + b.Speed, a.Treasure + b.Treasure, a.DoubleCatch + b.DoubleCatch, a.Creature + b.Creature);
 
     /// <summary>"+35 Fishing Speed, +0.5% Treasure Chance".</summary>
     public string Describe()
@@ -110,6 +112,7 @@ public readonly record struct FishingBonus(int Speed = 0, double Treasure = 0, d
         if (Speed != 0) parts.Add($"+{Speed} Fishing Speed");
         if (Treasure != 0) parts.Add($"+{Treasure:0.##}% Treasure Chance");
         if (DoubleCatch != 0) parts.Add($"+{DoubleCatch:0.##}% Double Catch");
+        if (Creature != 0) parts.Add($"+{Creature:0.##}% Creature Chance");
         return parts.Count == 0 ? "No bonus" : string.Join(", ", parts);
     }
 }
@@ -334,7 +337,7 @@ public static class Rarities
 
 /// <summary>
 /// Rods: everyone starts with a Fishing Rod, and each better rod needs a Fishing level, fish,
-/// treasure and coins. (Sea Creature Chance, Damage and Strength come with sea creatures.)
+/// treasure and coins. Better rods also bring up more lake creatures.
 /// </summary>
 public static class Rods
 {
@@ -347,10 +350,10 @@ public static class Rods
     {
         ("No rod", Core.Rarity.Common, 0, new FishingBonus()),
         ("Fishing Rod", Core.Rarity.Common, 0, new FishingBonus(Speed: 5)),
-        ("Angler's Rod", Core.Rarity.Uncommon, 10, new FishingBonus(Speed: 35, Treasure: 0.5)),
-        ("Lakewarden Rod", Core.Rarity.Rare, 15, new FishingBonus(Speed: 50, Treasure: 1)),
-        ("Stormcatcher Rod", Core.Rarity.Epic, 20, new FishingBonus(Speed: 65, Treasure: 1.5)),
-        ("Tidecaller Rod", Core.Rarity.Legendary, 24, new FishingBonus(Speed: 80, Treasure: 2.5)),
+        ("Angler's Rod", Core.Rarity.Uncommon, 10, new FishingBonus(Speed: 35, Treasure: 0.5, Creature: 1)),
+        ("Lakewarden Rod", Core.Rarity.Rare, 15, new FishingBonus(Speed: 50, Treasure: 1, Creature: 2)),
+        ("Stormcatcher Rod", Core.Rarity.Epic, 20, new FishingBonus(Speed: 65, Treasure: 1.5, Creature: 3)),
+        ("Tidecaller Rod", Core.Rarity.Legendary, 24, new FishingBonus(Speed: 80, Treasure: 2.5, Creature: 4)),
     };
 
     private static int Clamp(int tier) => Math.Clamp(tier, 0, MaxTier);
@@ -423,6 +426,7 @@ public static class Baits
         [FishingItems.GlimmerBait.Id] = new(Treasure: 3),
         [FishingItems.TwinBait.Id] = new(DoubleCatch: 20),
         [FishingItems.GlowwormBait.Id] = new(Speed: 50),
+        [FishingItems.RumbleBait.Id] = new(Creature: 5),
     };
 
     public static IEnumerable<ItemDef> All => Bonus.Keys.Select(Items.Get);
@@ -474,6 +478,10 @@ public static class Trades
             new[] { Of(FishingItems.Pike, 2), Of(FishingItems.Clay, 2) }, 0, FishingItems.TwinBait.Id, 25, FishingLevel: 8),
         new("bait_glowworm", TradeSource.BaitTable,
             new[] { Of(FishingItems.Perch, 3), Of(FishingItems.LilyPad, 2) }, 0, FishingItems.GlowwormBait.Id, 25, FishingLevel: 16),
+        new("bait_rumble", TradeSource.BaitTable,
+            new[] { Of(LakeCreatures.LurkerHide, 1), Of(FishingItems.LilyPad, 2) }, 0, FishingItems.RumbleBait.Id, 20, FishingLevel: 6),
+        new("bait_rumble_cove", TradeSource.BaitTable,
+            new[] { Of(LakeCreatures.BarnacleCluster, 1), Of(FishingItems.InkSac, 2) }, 0, FishingItems.RumbleBait.Id, 20, FishingLevel: 8),
 
         // ---------------------------------------------------------------- Rusty Rowan's junk shop
         new("junk_wriggler", TradeSource.JunkShop,

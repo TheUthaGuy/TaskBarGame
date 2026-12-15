@@ -40,6 +40,9 @@ public sealed class OfflineReport
     public long FishCaught { get; set; }
     public double FishingXp { get; set; }
     public long Treasures { get; set; }
+
+    /// <summary>Lake creatures landed while away.</summary>
+    public long CreaturesLanded { get; set; }
     public int FishingLevelBefore { get; set; }
     public int FishingLevelAfter { get; set; }
 

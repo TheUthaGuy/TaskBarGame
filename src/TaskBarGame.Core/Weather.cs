@@ -66,11 +66,11 @@ public static class Weathers
 
     public static readonly WeatherDef Fog = new(WeatherKind.Fog, "Fog",
         "Quiet and grey. You learn a lot when you can't see far, and strange fish come up.",
-        10, 8, 15, new StatBonus(Xp: 15), new FishingBonus(Speed: 5), 1, 1, "#B0B8C0");
+        10, 8, 15, new StatBonus(Xp: 15), new FishingBonus(Speed: 5, Creature: 2), 1, 1, "#B0B8C0");
 
     public static readonly WeatherDef Thunderstorm = new(WeatherKind.Thunderstorm, "Thunderstorm",
         "Big drops, big catches, big treasure. Pests come out in force.",
-        7, 6, 10, new StatBonus(Fortune: 40), new FishingBonus(Speed: 10, Treasure: 3), 3, 1, "#B58AE8");
+        7, 6, 10, new StatBonus(Fortune: 40), new FishingBonus(Speed: 10, Treasure: 3, Creature: 3), 3, 1, "#B58AE8");
 
     public static readonly WeatherDef Rainbow = new(WeatherKind.Rainbow, "Rainbow",
         "Rare and short. Everything feels lucky: rare finds and pets are three times as likely.",

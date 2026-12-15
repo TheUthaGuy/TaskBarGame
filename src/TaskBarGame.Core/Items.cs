@@ -31,6 +31,9 @@ public enum ItemKind
 
     /// <summary>A treat that gives a pet XP.</summary>
     PetTreat,
+
+    /// <summary>Something a lake creature drops when it's landed.</summary>
+    CreatureLoot,
 }
 
 /// <summary>
@@ -142,6 +145,8 @@ public static class Items
         }
         foreach (var fishing in FishingItems.All)
             Add(ItemDef.ForFishing(fishing));
+        foreach (var drop in LakeCreatures.Drops)
+            Add(ItemDef.ForFishing(drop));
         foreach (var pest in PestItems.All)
             Add(ItemDef.ForFishing(pest));
     }

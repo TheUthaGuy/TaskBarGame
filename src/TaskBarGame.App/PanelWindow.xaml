@@ -488,7 +488,7 @@
                                     <TextBlock Text="{Binding FishingStatsText}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding FishingSourcesText}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                                     <TextBlock Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
-                                               Text="Fishing Speed makes fish bite sooner. Treasure Chance is the chance a catch is treasure: hooks, line, canvas, pearls and gems for crafting. Double Catch brings up two at once." />
+                                               Text="Fishing Speed makes fish bite sooner. Treasure Chance is the chance a catch is treasure: hooks, line, canvas, pearls and gems for crafting. Double Catch brings up two at once. Creature Chance (from Fishing 5) is the chance a lake creature takes the bait instead." />
                                 </StackPanel>
                             </Border>
 
@@ -584,6 +584,32 @@
                                                     <StackPanel Margin="8,0" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" FontSize="12" />
                                                         <TextBlock Text="{Binding Kind, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="10" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Lake creatures -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CreaturesTitle}" Style="{StaticResource H3}" />
+                                    <TextBlock Text="{Binding CreaturesText}" Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding CreatureRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3" Opacity="{Binding RowOpacity}" ToolTip="{Binding Creature.Description, Mode=OneWay}">
+                                                    <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="32" Height="32" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ChanceText}" Foreground="{StaticResource GoldBrush}"
+                                                               FontSize="12" VerticalAlignment="Center" />
+                                                    <StackPanel Margin="8,0" VerticalAlignment="Center">
+                                                        <TextBlock FontSize="12">
+                                                            <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding RarityBrush, Mode=OneWay}" />
+                                                            <Run Text="{Binding WhereText, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding LootText}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" />
                                                     </StackPanel>
                                                 </DockPanel>
                                             </DataTemplate>

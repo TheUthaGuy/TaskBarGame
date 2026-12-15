@@ -37,6 +37,9 @@ public partial class StripWindow
     private Image _bobber = new();
     private Image _biteBubble = new();
     private Image _catchImage = new();
+    private Image _creatureImage = new();
+    private Border _creatureHealth = new();
+    private Rectangle _creatureHealthFill = new();
     private Border? _lakeArea;
     private Image _travelIcon = new();
     private Grid? _travelButton;
@@ -104,13 +107,29 @@ public partial class StripWindow
         _bobber = new Image { Source = _host.Sprites["bobber"], Width = 5 * _unit, Height = 6 * _unit, Stretch = Stretch.Fill };
         _biteBubble = SpriteImage(_host.Sprites["bubble"], _tile);
         _catchImage = SpriteImage(null, 12 * _unit);
-        foreach (var image in new[] { _bobber, _biteBubble, _catchImage })
+        _creatureImage = SpriteImage(null, _tile);
+        foreach (var image in new[] { _creatureImage, _bobber, _biteBubble, _catchImage })
         {
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
             image.IsHitTestVisible = false;
             image.Visibility = Visibility.Hidden;
             _stripLayer.Children.Add(image);
         }
+
+        // A lake creature's health while the farmer fights it.
+        _creatureHealthFill = new Rectangle { Height = _unit, HorizontalAlignment = HorizontalAlignment.Left };
+        _creatureHealth = new Border
+        {
+            Width = 12 * _unit + 2,
+            Height = _unit + 2,
+            Background = Format.Brush("#2A1E17"),
+            BorderBrush = Format.Brush("#2A1E17"),
+            BorderThickness = new Thickness(1),
+            Child = _creatureHealthFill,
+            IsHitTestVisible = false,
+            Visibility = Visibility.Hidden,
+        };
+        _stripLayer.Children.Add(_creatureHealth);
         _lastPhase = _host.Angler.Phase;
     }
 
@@ -241,6 +260,7 @@ public partial class StripWindow
             AnglerPhase.Casting => t < 0.4 ? -50 * t / 0.4 : -50 + 70 * (t - 0.4) / 0.6,
             AnglerPhase.Waiting => 20 + Math.Sin(_time * 1.5) * 2,
             AnglerPhase.Biting => (int)(_time * 10) % 2 == 0 ? 26 : 18,
+            AnglerPhase.Fighting => 5 + Math.Sin(_time * 9) * 14,
             AnglerPhase.Reeling => 20 - 55 * Math.Min(1, t / 0.4),
             _ => -35 + 35 * t,
         };
@@ -272,8 +292,36 @@ public partial class StripWindow
         Point? bobber = null, lineEnd = null;
         double sag = 0;
         _catchImage.Visibility = Visibility.Hidden;
+        _creatureImage.Visibility = Visibility.Hidden;
+        _creatureHealth.Visibility = Visibility.Hidden;
         switch (angler.Phase)
         {
+            case AnglerPhase.Fighting when angler.LastCatch?.Creature is { } fight:
+            {
+                // The creature rises out of the water at the bobber and thrashes until it's landed.
+                double u = angler.Progress;
+                double rise = Math.Min(1, u / 0.12);
+                double shake = (int)(_time * 12) % 2 == 0 ? _unit : -_unit;
+                double x = Math.Round(bobberX / _unit) * _unit - 8 * _unit + shake;
+                double y = surface - (4 + 10 * rise) * _unit + Math.Round(Math.Sin(_time * 7) * 1.5) * _unit;
+                var creature = _host.Sprites.CreatureIcon(fight.Creature);
+                if (!ReferenceEquals(_creatureImage.Source, creature)) _creatureImage.Source = creature;
+                Canvas.SetLeft(_creatureImage, x);
+                Canvas.SetTop(_creatureImage, y);
+                _creatureImage.Visibility = Visibility.Visible;
+
+                // Its health drops in chunks, one for each tug on the line.
+                double health = 1 - Math.Floor(u * 6) / 6;
+                _creatureHealthFill.Width = 12 * _unit * health;
+                _creatureHealthFill.Fill = Format.Brush(Rarities.ColorHex(fight.Creature.Rarity));
+                Canvas.SetLeft(_creatureHealth, x + 2 * _unit - 1);
+                Canvas.SetTop(_creatureHealth, y - 3 * _unit);
+                _creatureHealth.Visibility = Visibility.Visible;
+
+                if ((int)(u * 6) != (int)((u - dt / LakeCreatures.FightSeconds) * 6)) Splash(bobberX, surface);
+                lineEnd = new Point(x + 3 * _unit, y + 7 * _unit);
+                break;
+            }
             case AnglerPhase.Casting when angler.Progress > 0.45:
             {
                 double u = (angler.Progress - 0.45) / 0.55;
@@ -373,9 +421,27 @@ public partial class StripWindow
             ViewModels.CropBrushes.Get(Items.Of(tierUp.Fish)), 4, PopupKind.Collection);
     }
 
+    /// <summary>A lake creature took the bait: its name over the water, and a pop-up the first time.</summary>
+    private void OnCreatureSurfaced(CatchResult result)
+    {
+        var creature = result.Creature!.Creature;
+        var brush = Format.Brush(Rarities.ColorHex(creature.Rarity));
+        if (_expanded && !_hiddenForFullscreen && _unit > 0 && Settings.ShowFloatingText)
+        {
+            double x = TileLeft(0) + _host.Angler.BobberAt * _tile + _tile / 2;
+            AddTextFloater($"{creature.Name.ToUpperInvariant()}!", x, _tileTop - 10 * _unit - _fontSize, brush, life: LakeCreatures.FightSeconds);
+        }
+        if (result.Creature.FirstTime)
+            QueueToast($"A {Rarities.Name(creature.Rarity)} LAKE CREATURE!", $"{creature.Name}: {creature.Description} It's new in your creature log (Fishing tab).",
+                brush, 6, PopupKind.Treasure, ("See the creatures", () => OpenPanelOn("FishingTab")));
+    }
+
     private void OnCaught(CatchResult result)
     {
         var item = result.Item;
+        if (result.Creature is { RareDrop: { } rareDrop } landed)
+            QueueToast("GREAT CATCH!", $"The {landed.Creature.Name} had a {rareDrop.Name} with it!", GoldBrush, 6, PopupKind.Treasure,
+                ("See what it makes", () => OpenPanelOn("FishingTab")));
         if (_expanded && !_hiddenForFullscreen && _unit > 0 && Settings.ShowFloatingText)
         {
             double x = TileLeft(0) + _host.Angler.BobberAt * _tile + _tile / 2;
@@ -384,6 +450,8 @@ public partial class StripWindow
             AddTextFloater($"+{Format.Number(result.FishingXp, 1)} Fishing XP", x, _tileTop + _fontSize, FishingBrush, delay: 0.15);
             if (result.AutoSoldCoins > 0)
                 AddTextFloater($"+{Format.Number(result.AutoSoldCoins)} coins", x, _tileTop + 2 * _fontSize, GoldBrush, delay: 0.3);
+            if (result.Creature?.RareDrop is { } rare)
+                AddTextFloater($"+1 {rare.Name}", x, _tileTop - 6 * _unit - _fontSize, GoldBrush, life: 2);
         }
 
         if (result.BaitRanOut && result.Bait is { } bait)
@@ -397,7 +465,7 @@ public partial class StripWindow
             QueueToast(result.Great ? "GREAT CATCH!" : "GOOD CATCH!", body.Trim(), GoldBrush, 6, PopupKind.Treasure,
                 ("See what it makes", () => OpenPanelOn("FishingTab")));
         }
-        else if (result.First)
+        else if (result.First && result.Creature is null)
         {
             QueueToast($"NEW CATCH: {item.Name.ToUpperInvariant()}",
                 $"Sells for {Format.Coins((long)Engine.MarketPrice(item))} at the Market. It's in your catch log (Fishing tab).",

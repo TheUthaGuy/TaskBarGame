@@ -193,8 +193,8 @@ when a storm or a rainbow is on its way.
 | Clear skies | about 45% | Nothing special |
 | Rain | about 28% | +20 Harvest Fortune, +15 Fishing Speed, pests 2x as often |
 | Windy | about 13% | +10% Farming Speed, +1% Treasure Chance |
-| Fog | about 9% | +15% Farming XP, +5 Fishing Speed, the **Ghostfish** and **Lanternfish** bite |
-| Thunderstorm | about 4% | +40 Harvest Fortune, +3% Treasure Chance, pests 3x as often, the **Storm Eel** bites |
+| Fog | about 9% | +15% Farming XP, +5 Fishing Speed, +2% Creature Chance, the **Ghostfish**, **Lanternfish** and **Mistwisp** bite |
+| Thunderstorm | about 4% | +40 Harvest Fortune, +3% Treasure Chance, +3% Creature Chance, pests 3x as often, the **Storm Eel** and **Thunderjaw** bite |
 | Rainbow | about 1% (5 minutes, every 7 hours or so) | Rare finds and pets 3x as likely, +25 Harvest Fortune, the **Rainbow Trout** bites |
 
 **Pets** are rare drops. Farming pets drop from breaking crops (some only from certain crops), fishing pets
@@ -299,16 +299,17 @@ some unlock new fish. Your stats:
   Hooks and Spools of Line, or a rarer "Great catch!" River Pearl or Tide Gem. Treasure is what rods and
   fishing armour are made from.
 - **Double Catch**: the chance a catch comes up two at a time.
+- **Creature Chance** (4% from Fishing 5): the chance a **lake creature** takes the bait instead (see below).
 
 **Rods** (crafted in the Fishing tab from fish and treasure; everyone starts with a Fishing Rod):
 
-| Rod | Rarity | Fishing level | Fishing Speed | Treasure Chance |
-|---|---|---|---|---|
-| Fishing Rod | Common | – | +5 | – |
-| Angler's Rod | Uncommon | 10 | +35 | +0.5% |
-| Lakewarden Rod | Rare | 15 | +50 | +1% |
-| Stormcatcher Rod | Epic | 20 | +65 | +1.5% |
-| Tidecaller Rod | Legendary | 24 | +80 | +2.5% |
+| Rod | Rarity | Fishing level | Fishing Speed | Treasure Chance | Creature Chance |
+|---|---|---|---|---|---|
+| Fishing Rod | Common | – | +5 | – | – |
+| Angler's Rod | Uncommon | 10 | +35 | +0.5% | +1% |
+| Lakewarden Rod | Rare | 15 | +50 | +1% | +2% |
+| Stormcatcher Rod | Epic | 20 | +65 | +1.5% | +3% |
+| Tidecaller Rod | Legendary | 24 | +80 | +2.5% | +4% |
 
 **Fishing armour** is worn while fishing (your farming armour is worn at the field): **Oilskin** (Fishing
 5), **Mariner** (12) and **Deepwater** (its hat at 18, boots at 20, waders at 22 and coat at 24), with Fishing Speed and Treasure Chance on every piece and a
@@ -322,6 +323,33 @@ set bonus for all four.
 | Glimmer Bait | +3% Treasure Chance | 2 Carp + 1 Ink Sac → 25 (Fishing 5) |
 | Twin Bait | +20% Double Catch | 2 Pike + 2 Clay → 25 (Fishing 8) |
 | Glowworm Bait | +50 Fishing Speed | 3 Perch + 2 Lily Pads → 25 (Fishing 16) |
+| Rumble Bait | +5% Creature Chance | 1 Lurker Hide + 2 Lily Pads → 20 (Fishing 6), or 1 Barnacle Cluster + 2 Ink Sacs → 20 (Fishing 8) |
+
+#### Lake creatures
+
+From **Fishing 5**, something big sometimes takes the bait instead of a fish. It rises out of the water
+at the bobber with its name over it and a health bar, the farmer fights it on the line for a few
+seconds, and then lands its loot: a lot of Fishing XP and a creature drop (the rarest ones sometimes
+have a great treasure with them). The Fishing tab lists every creature of the lake you're on, its chance
+right now and how many you've landed; ones you haven't landed yet are a dark outline. They're landed
+while the game is closed too.
+
+| Creature | Rarity | Where | Fishing level | Fishing XP | Drops |
+|---|---|---|---|---|---|
+| Bog Lurker | Common | Willow Lake | 5 | 200 | 1-2 Lurker Hide |
+| Reed Serpent | Uncommon | Willow Lake | 10 | 450 | 1-2 Reed Scale |
+| Old Gnarlwhisker | Epic | Willow Lake | 18 | 2,000 | Gnarled Whisker, and a River Pearl 1 time in 4 |
+| Barnacle Brute | Common | Driftwood Cove | 8 | 300 | 1-2 Barnacle Cluster |
+| Kelpback | Uncommon | Driftwood Cove | 13 | 650 | 1-3 Kelp Cord |
+| Driftmaw | Legendary | Driftwood Cove | 22 | 5,000 | Driftmaw Fang, and a Tide Gem 1 time in 3 |
+| Mistwisp | Rare | Any lake, in fog | 10 | 750 | 1-2 Wisp Essence |
+| Thunderjaw | Epic | Any lake, in a thunderstorm | 12 | 1,250 | 1-2 Charged Fin, and a Tide Gem 1 time in 12 |
+
+Creature Chance comes from your Fishing level (4% from level 5), better rods, Rumble Bait, fog (+2%) and
+thunderstorms (+3%). Creatures speed up Fishing levels: level 50 now takes about 38 hours of fishing at
+Willow Lake instead of about 48 (see [`docs/balance/lake-creatures.md`](docs/balance/lake-creatures.md)).
+
+![A Reed Serpent on the line at Willow Lake, with its health bar half gone](docs/screenshots/strip-lake-creature.png)
 
 **Rusty Rowan** runs a junk shop at Driftwood Cove (he stands on the jetty at the end of the cove). Once
 you've bought the boat trip, he trades the junk you fish up there for bait, treasure (canvas, hooks, line,
