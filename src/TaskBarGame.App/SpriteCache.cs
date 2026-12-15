@@ -220,6 +220,7 @@ public sealed class SpriteCache
         ["golden"] = (0xFFFFF0A0, 0xFFE8B923, 0xFFA87B16),
         ["wanderer"] = (0xFF59C7EE, 0xFF6E6E6E, 0xFF444444),
         ["beachcomber"] = (0xFFF5F1E6, 0xFF2A8A9A, 0xFF1A5A66),
+        ["showground"] = (0xFFF2C230, 0xFFC0392B, 0xFF7A1E16),
     };
 
     /// <summary>

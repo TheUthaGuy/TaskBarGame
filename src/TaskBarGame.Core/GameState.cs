@@ -49,6 +49,9 @@ public sealed class GameState
     /// <summary>The weather now and the forecast.</summary>
     public WeatherState Weather { get; set; } = new();
 
+    /// <summary>The Harvest Fair: contests, medals and ribbons.</summary>
+    public FairState Fair { get; set; } = new();
+
     /// <summary>Pets you've found and the ones that are out.</summary>
     public PetsState Pets { get; set; } = new();
 
@@ -136,6 +139,8 @@ public sealed class GameState
         Garden.Normalize();
         Fishing.Normalize();
         Weather.Normalize();
+        Fair ??= new();
+        Fair.Normalize();
         Pets.Normalize();
         Settings.Normalize();
 

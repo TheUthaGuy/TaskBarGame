@@ -211,6 +211,20 @@ internal sealed class ScreenshotTour
         await NextPhase(AnglerPhase.Waiting, 0.1, TimeSpan.FromSeconds(10));
         SaveStrip("strip-cove.png");
 
+        // A Harvest Fair contest part-way through (the Farming tab shows it), with a few ribbons won before.
+        var fair = _host.Engine.State.Fair;
+        fair.Ribbons = 7;
+        fair.Contests = 6;
+        fair.Medals[Medal.Gold] = 2;
+        fair.Medals[Medal.Silver] = 3;
+        fair.Stall[HarvestFair.RibbonSoil.Id] = 2;
+        _host.Engine.StartContest(_host.Engine.FieldCrop);
+        fair.Score = (_host.Engine.MedalMark(Medal.Silver) + _host.Engine.MedalMark(Medal.Gold)) / 2;
+        fair.SecondsLeft = 8 * 60 + 25;
+        _host.Engine.TravelTo(Places.Field, out _);
+        await Wait(1.5);
+        SaveStrip("strip-fair.png");
+
         _strip.TogglePanel();
         await Wait(0.8);
         var panel = _strip.Panel ?? throw new InvalidOperationException("The garden panel didn't open.");

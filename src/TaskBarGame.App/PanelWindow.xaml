@@ -344,6 +344,53 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- The Harvest Fair: the contest that's running, and the ribbon stall -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Image DockPanel.Dock="Left" Source="{Binding ContestCropIcon}" Style="{StaticResource PixelIcon}" Width="32" Height="32"
+                                               Margin="0,0,8,0" Visibility="{Binding IsContestRunning, Converter={StaticResource BoolToVisibility}}" />
+                                        <Button DockPanel.Dock="Right" Content="Plant it" Command="{Binding PlantContestCropCommand}" FontSize="12"
+                                                Style="{StaticResource AccentButton}" VerticalAlignment="Center"
+                                                Visibility="{Binding CanPlantContestCrop, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding FairTitle}" Style="{StaticResource H3}" />
+                                            <TextBlock Text="{Binding FairScoreText}" Foreground="{Binding FairMedalBrush}" FontWeight="SemiBold"
+                                                       Visibility="{Binding IsContestRunning, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding FairText}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    <StackPanel Visibility="{Binding IsContestRunning, Converter={StaticResource BoolToVisibility}}">
+                                        <ProgressBar Value="{Binding FairProgress, Mode=OneWay}" Maximum="1" Foreground="{Binding FairMedalBrush}" Margin="0,8,0,4" />
+                                        <TextBlock Text="{Binding FairMarksText}" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding FairMessage}" Foreground="{StaticResource GoldBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding FairMessage, Converter={StaticResource TextToVisibility}}" />
+                                    <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,10" />
+                                    <TextBlock Text="Ribbon stall" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding RibbonsText}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6" />
+                                    <ItemsControl ItemsSource="{Binding RibbonStallRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3">
+                                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding BuyCommand}"
+                                                            IsEnabled="{Binding CanBuy}" MinWidth="110" FontSize="12" VerticalAlignment="Center" />
+                                                    <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <TextBlock>
+                                                            <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                                            <Run Text="{Binding LevelText, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Description, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="12" />
+                                                        <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" FontSize="11"
+                                                                   Visibility="{Binding Status, Converter={StaticResource TextToVisibility}}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
                             <!-- How fast the farm is going: did that upgrade help? -->
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>

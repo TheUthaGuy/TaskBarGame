@@ -72,8 +72,8 @@ back, a popup tells you what they did.
 ### Stats
 
 - **Harvest Fortune:** every 100 Fortune is one extra set of drops per crop broken (150 = 2.5x drops).
-  It comes from your Farming level, that crop's collection, its tool (and the tool's counter), armour and
-  the Clover talisman.
+  It comes from your Farming level, that crop's collection, its tool (and the tool's counter), armour,
+  the Clover talisman and Prize-Winning Soil from the Harvest Fair.
 - **Farming Speed:** how fast the farmer walks the row, so how many crops they break a minute
   (Swiftstep talisman, armour set bonuses, Farming levels from 30).
 - **Farming XP:** bonus Farming XP from every crop (Scholar's talisman, Verdant set bonus).
@@ -274,6 +274,29 @@ or **fertiliser**: 3 Compost for +30 Harvest Fortune for 20 minutes.
   <img src="docs/screenshots/panel-garden-bottom.png" width="48%" alt="The Composter: compost made from spare crops, fertiliser and upgrades">
 </p>
 
+### Harvest Fair
+
+From **Garden Level 4**, the Harvest Fair holds a **contest** every hour you play: for 20 minutes, every
+one of a chosen crop you harvest counts. Reach the **Bronze**, **Silver** or **Gold** mark for a medal and
+**Fair Ribbons** (1, 2 or 4). The marks are set from how fast you could farm that crop when the contest
+starts (30%, 60% and 85% of what the farmer would harvest in the whole contest), so Gold means planting
+it straight away and keeping the farmer at it; breaking crops by hand helps.
+
+A pop-up announces each contest with a button to plant its crop, the crop's picture sits next to the
+weather on the strip while it runs (its underline turns bronze, silver and gold as you go), and the
+**Farming** tab shows the score, the marks and the time left. The fair waits while the game is closed.
+
+Ribbons are spent at the **ribbon stall** (Farming tab):
+
+| Item | What it does | Ribbons |
+|---|---|---|
+| Prize-Winning Soil | +3 Harvest Fortune for every crop, for good (10 levels) | 2 × the level |
+| Garden Tokens | 3 Garden Tokens for the Visitor Shop | 1 |
+
+Winning 10 Gold medals unlocks the **Showground Red** outfit in the Wardrobe.
+
+![A Wheat contest starting: the pop-up gives the medal marks, and the wheat badge sits next to the weather](docs/screenshots/strip-fair.png)
+
 ### Fishing
 
 Click the rod button next to your coins on the strip (or use the **Fishing** tab) to send the farmer
@@ -440,7 +463,7 @@ Milestones unlock hats and outfits for your farmer. They're just for looks: pick
 | Bandana | Breaking 10,000 crops | Meadow Green | Breaking 1,000 crops by hand |
 | Top Hat | Earning 1,000,000 coins from selling | Twilight Purple | Garden Level 10 |
 | Flower Crown | Maxing out any collection | Golden Harvest | Wearing a full Verdant armour set |
-| Golden Crown | Farming Level 50 | | |
+| Golden Crown | Farming Level 50 | Showground Red | Winning 10 Gold medals at the Harvest Fair |
 
 <img src="docs/screenshots/panel-wardrobe.png" width="48%" alt="The Wardrobe tab: the farmer in a cap, with hats and outfits to unlock">
 

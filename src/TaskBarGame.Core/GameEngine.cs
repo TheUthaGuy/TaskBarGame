@@ -219,6 +219,7 @@ public sealed partial class GameEngine
         sources.Add(new StatSource($"{Armour.SetName(FullSetTier)} set bonus", Armour.SetBonus(FullSetTier).Fortune));
         sources.Add(new StatSource(Talismans.Name(TalismanFamily.Clover, GetTalismanTier(TalismanFamily.Clover)),
             Talismans.Bonus(TalismanFamily.Clover, GetTalismanTier(TalismanFamily.Clover)).Fortune));
+        sources.Add(new StatSource($"{HarvestFair.RibbonSoil.Name} {StallLevel(HarvestFair.RibbonSoil)} (Harvest Fair)", FairFortune));
         foreach (var upgrade in Garden.Upgrades.Where(u => u.PerLevel.Fortune != 0 && UpgradeLevel(u) > 0))
             sources.Add(new StatSource($"{upgrade.Name} {UpgradeLevel(upgrade)} (Composter)", upgrade.PerLevel.Fortune * UpgradeLevel(upgrade)));
         foreach (var (boost, left) in ActiveBoosts.Where(b => b.Boost.Bonus.Fortune != 0))
@@ -250,6 +251,7 @@ public sealed partial class GameEngine
         BoostTick(seconds);
         WeatherTick(seconds);
         PestTick(seconds);
+        FairTick(seconds);
     }
 
     private void GrowCrops(double seconds)
@@ -643,6 +645,7 @@ public sealed partial class GameEngine
         // Into the inventory, then auto-sell (what isn't locked or kept for upgrades), then the Compactor.
         var raw = Items.Raw(crop);
         AddItem(raw, drops);
+        CountForContest(crop, drops);
         long autoSellCoins = 0;
         if (IsAutoSelling(crop))
         {

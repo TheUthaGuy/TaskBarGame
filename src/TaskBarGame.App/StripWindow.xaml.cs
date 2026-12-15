@@ -208,6 +208,9 @@ public partial class StripWindow : Window
         Engine.PetLeveledUp += OnPetLeveledUp;
         Engine.PestAppeared += OnPestAppeared;
         Engine.PestSquashed += OnPestSquashed;
+        Engine.ContestStarted += OnContestStarted;
+        Engine.ContestMedalReached += OnContestMedalReached;
+        Engine.ContestEnded += OnContestEnded;
     }
 
     /// <summary>The panel, if it's open.</summary>
@@ -392,6 +395,7 @@ public partial class StripWindow : Window
         hud.Children.Add(new Border { Height = Math.Max(0, (_stripHeight - _fontSize * 2.9) / 2 - _unit) });
         hud.Children.Add(coinRow);
         var levelsRow = new StackPanel { Orientation = Orientation.Horizontal };
+        levelsRow.Children.Add(BuildFairBadge());
         levelsRow.Children.Add(BuildWeatherIcon());
         levelsRow.Children.Add(_levelsText);
         hud.Children.Add(levelsRow);
@@ -888,6 +892,7 @@ public partial class StripWindow : Window
         _coinsText.Text = Format.Number(Engine.State.Coins);
         UpdateVisitorSpot();
         UpdateWeatherHud();
+        UpdateFairHud();
         // While a new version is waiting, say so under the coins (the panel's Settings tab has the button).
         var updater = _host.Updater;
         if (updater.State is UpdateState.Available or UpdateState.Installed && updater.Release is { } release)
