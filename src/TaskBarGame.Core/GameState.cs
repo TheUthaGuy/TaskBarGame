@@ -127,6 +127,7 @@ public sealed class GameState
             }
             tool.Tier = Math.Clamp(tool.Tier, 0, Core.Tools.MaxTier);
             tool.Breaks = Math.Max(0, tool.Breaks);
+            if (Reforging.Find(tool.Edge) is null) tool.Edge = null;
         }
         foreach (var slot in Armour.Keys.ToList())
             Armour[slot] = Math.Clamp(Armour[slot], 0, Core.Armour.MaxTier);
@@ -197,6 +198,9 @@ public sealed class ToolState
 
     /// <summary>Crops broken with this hoe (any tier). Adds Harvest Fortune over time.</summary>
     public long Breaks { get; set; }
+
+    /// <summary>The edge it's been reforged with (see <see cref="Reforging"/>), or null.</summary>
+    public string? Edge { get; set; }
 }
 
 public enum StripMode
@@ -435,4 +439,7 @@ public sealed class GameStats
     public long HandBreaks { get; set; }
     public long CoinsEarned { get; set; }
     public long ItemsCrafted { get; set; }
+
+    /// <summary>Coins spent reforging tools.</summary>
+    public long CoinsReforging { get; set; }
 }

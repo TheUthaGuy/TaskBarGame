@@ -383,20 +383,20 @@ public static class RodParts
         [Hook] = new[]
         {
             ("No hook", new FishingBonus()),
-            ("Barbed Hook", new FishingBonus(Creature: 2)),
-            ("Gnarlhook", new FishingBonus(Treasure: 1, Creature: 4)),
+            ("Barbed Hook", new FishingBonus(Creature: 1)),
+            ("Gnarlhook", new FishingBonus(Treasure: 0.5, Creature: 2)),
         },
         [Line] = new[]
         {
             ("No line", new FishingBonus()),
-            ("Reed-Braid Line", new FishingBonus(Speed: 15)),
-            ("Kelp-Woven Line", new FishingBonus(Speed: 30, DoubleCatch: 5)),
+            ("Reed-Braid Line", new FishingBonus(Speed: 10)),
+            ("Kelp-Woven Line", new FishingBonus(Speed: 20, DoubleCatch: 3)),
         },
         [Sinker] = new[]
         {
             ("No sinker", new FishingBonus()),
             ("Wisp Sinker", new FishingBonus(Treasure: 1.5)),
-            ("Storm Sinker", new FishingBonus(Treasure: 3, Creature: 2)),
+            ("Storm Sinker", new FishingBonus(Treasure: 3, Creature: 1)),
         },
     };
 

@@ -188,7 +188,8 @@ public sealed partial class GameEngine
     /// Equipment, your Farming level's speed, the garden (Composter upgrades and running boosts), rare
     /// finds, the weather and your farming pet.
     /// </summary>
-    public StatBonus TotalBonus => EquipmentBonus + new StatBonus(Speed: FarmingSkill.Speed(FarmingLevel)) + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune);
+    public StatBonus TotalBonus => EquipmentBonus + new StatBonus(Speed: FarmingSkill.Speed(FarmingLevel)) + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune)
+        + new StatBonus(Speed: EdgeBonus(FieldCrop).Speed, Xp: EdgeBonus(FieldCrop).Xp);
 
     public int SpeedPercent => TotalBonus.Speed;
     public int SellPercent => TotalBonus.Sell;
@@ -213,6 +214,7 @@ public sealed partial class GameEngine
             new($"{crop.Name} collection", GetCollectionTier(crop) * CollectionTiers.FortunePerTier),
             new(Tools.Name(crop, tool.Tier), Tools.Fortune(tool.Tier)),
             new($"{Tools.ToolName(crop)} counter ({tool.Breaks:N0} broken)", Tools.CounterFortune(tool.Breaks)),
+            new($"{ToolEdgeOf(crop)?.Name} edge (reforged)", EdgeBonus(crop).Fortune),
         };
         foreach (var slot in Armour.Slots)
             sources.Add(new StatSource(Armour.Name(slot, GetArmourTier(slot)), Armour.Fortune(GetArmourTier(slot))));

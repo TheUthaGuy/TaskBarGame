@@ -1,4 +1,4 @@
-# Lake creatures and prize fish: pace
+# Fishing pace: lake creatures, prize fish, rod parts and hotspots
 
 December 2026.
 
@@ -27,3 +27,17 @@ So Fishing 50 now comes at about 35 hours, next to Farming 50 (about 34) and Gar
 With the creature XP first tried (twice what's in the game now), level 50 came at about 30 hours, well before Farming 50 (about 34 hours) and Garden 17 (about 39 hours). Halving it puts Fishing 50 at about 38 hours, in line with the farming milestones from the [skill progression review](skill-progression-review.md).
 
 Creature Chance is 4% from Fishing 5, plus 1% to 4% from the rod, 5% from Rumble Bait, 2% in fog and 3% in a thunderstorm. With a Tidecaller Rod and Rumble Bait that's 13% of catches (16% in a storm). A fight takes 3.5 seconds, so creatures also slow the catch rate a little: at 13% they add about 0.5 seconds to each catch on average.
+
+## Rod parts and hotspots (second round)
+
+Rod parts and hotspots add Fishing Speed and Creature Chance on top, which made Fishing 50 come at about 28 to 30 hours in the same simulation (crafting each part as soon as its Fishing level allows, and fishing through every hotspot). To keep it next to Farming 50, I lowered the base Creature Chance from 4% to 3%, cut creature XP by about 30% (Bog Lurker 150, Driftmaw 3,500), and lowered the prize fish XP multipliers to 1.25x, 2x and 5x. The coin bonuses didn't change.
+
+| Fishing level | Without creature XP | Everything |
+| --- | --- | --- |
+| 10 | 1.0 h | 1.0 h |
+| 20 | 4.6 h | 4.0 h |
+| 30 | 10.9 h | 9.6 h |
+| 40 | 21.6 h | 19.1 h |
+| 50 | 38.1 h | 33.9 h |
+
+The tables above this section are from before these changes.

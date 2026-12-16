@@ -31,9 +31,9 @@ public static class CatchQualities
     /// <summary>Times the usual Fishing XP for the catch.</summary>
     public static double XpMultiplier(CatchQuality quality) => quality switch
     {
-        CatchQuality.Fine => 1.5,
-        CatchQuality.Prize => 3,
-        CatchQuality.Record => 8,
+        CatchQuality.Fine => 1.25,
+        CatchQuality.Prize => 2,
+        CatchQuality.Record => 5,
         _ => 1,
     };
 

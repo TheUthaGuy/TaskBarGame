@@ -15,7 +15,7 @@ public static class Hotspots
     public const double MinGapSeconds = 4 * 60, MaxGapSeconds = 8 * 60;
 
     /// <summary>What fishing in a hotspot gives.</summary>
-    public static readonly FishingBonus Bonus = new(Speed: 40, Treasure: 1, Creature: 3);
+    public static readonly FishingBonus Bonus = new(Speed: 25, Treasure: 1, Creature: 2);
 }
 
 /// <summary>A hotspot appeared at <paramref name="At"/> (in crops along the lake).</summary>

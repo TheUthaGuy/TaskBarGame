@@ -129,6 +129,9 @@ internal sealed class ScreenshotTour
             state.Inventory[id] = held;
             if (caught > 0) fishing.Caught[id] = caught;
         }
+        foreach (var (crop, edge) in new[] { ("wheat", "lucky"), ("carrot", "sharp"), ("potato", "brisk") })
+            if (state.Tools.TryGetValue(crop, out var tool) && tool.Tier > 0) tool.Edge = edge;
+        fishing.Parts[RodParts.Hook] = 1;
         fishing.Creatures["boglurker"] = 5;
         fishing.Trophies["perch"] = CatchQuality.Prize;
         fishing.Trophies["carp"] = CatchQuality.Fine;
@@ -241,10 +244,10 @@ internal sealed class ScreenshotTour
             await Wait(0.5);
             SaveElement((FrameworkElement)panel.Content, $"panel-{tabs[i]}.png");
 
-            // The Fishing and Pets tabs are long: the bait and the junk shop (or the pets) in the middle, too.
-            if (tabs[i] is "fishing" or "pets" && panel.Tabs.SelectedContent is ScrollViewer middle)
+            // The Fishing, Pets and Upgrades tabs are long: the bait and the junk shop, the pets, and the whetstone in the middle, too.
+            if (tabs[i] is "fishing" or "pets" or "upgrades" && panel.Tabs.SelectedContent is ScrollViewer middle)
             {
-                middle.ScrollToVerticalOffset(middle.ScrollableHeight * (tabs[i] == "pets" ? 0.3 : 0.55));
+                middle.ScrollToVerticalOffset(middle.ScrollableHeight * (tabs[i] switch { "pets" => 0.3, "upgrades" => 0.36, _ => 0.55 }));
                 await Wait(0.4);
                 SaveElement((FrameworkElement)panel.Content, $"panel-{tabs[i]}-middle.png");
                 middle.ScrollToHome();

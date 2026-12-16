@@ -56,7 +56,7 @@ public static class LakeCreatures
     public const int FishingLevel = 5;
 
     /// <summary>Creature Chance everyone has once they reach <see cref="FishingLevel"/>, in percent.</summary>
-    public const double BaseChance = 4;
+    public const double BaseChance = 3;
 
     /// <summary>Seconds the farmer spends fighting a creature on the line before it's landed.</summary>
     public const double FightSeconds = 3.5;
@@ -89,42 +89,42 @@ public static class LakeCreatures
 
     // ---------------------------------------------------------------- the creatures
     public static readonly LakeCreatureDef BogLurker = new(
-        "boglurker", "Bog Lurker", Rarity.Common, Places.WillowLake.Id, 5, 50, null, 200,
+        "boglurker", "Bog Lurker", Rarity.Common, Places.WillowLake.Id, 5, 50, null, 150,
         LurkerHide.Id, 1, 2, null, 0, "creature_lump",
         (0xFF7A8A5A, 0xFF4A5A30, 0xFFC8D090, 0xFFF2C230),
         "A lump of weed and mud with eyes. It hides under the lily pads.");
     public static readonly LakeCreatureDef ReedSerpent = new(
-        "reedserpent", "Reed Serpent", Rarity.Uncommon, Places.WillowLake.Id, 10, 28, null, 450,
+        "reedserpent", "Reed Serpent", Rarity.Uncommon, Places.WillowLake.Id, 10, 28, null, 300,
         ReedScale.Id, 1, 2, null, 0, "creature_serpent",
         (0xFF6CC24A, 0xFF2E6B2E, 0xFFE8F0A0, 0xFFE04A3C),
         "Long, green and quick. It wraps itself around the line.");
     public static readonly LakeCreatureDef Gnarlwhisker = new(
-        "gnarlwhisker", "Old Gnarlwhisker", Rarity.Epic, Places.WillowLake.Id, 18, 6, null, 2_000,
+        "gnarlwhisker", "Old Gnarlwhisker", Rarity.Epic, Places.WillowLake.Id, 18, 6, null, 1_400,
         GnarledWhisker.Id, 1, 1, FishingItems.RiverPearl.Id, 4, "creature_maw",
         (0xFF8A7A5A, 0xFF4A3E2A, 0xFFE8D8A8, 0xFFC9A24A),
         "A catfish older than the farm. Sometimes it has a pearl in its mouth.");
     public static readonly LakeCreatureDef BarnacleBrute = new(
-        "barnaclebrute", "Barnacle Brute", Rarity.Common, Places.DriftwoodCove.Id, 8, 50, null, 300,
+        "barnaclebrute", "Barnacle Brute", Rarity.Common, Places.DriftwoodCove.Id, 8, 50, null, 200,
         BarnacleCluster.Id, 1, 2, null, 0, "creature_crab",
         (0xFFC0703A, 0xFF7A3E1A, 0xFFE8D8C0, 0xFFB0A890),
         "A crab the size of a crate, crusted in barnacles.");
     public static readonly LakeCreatureDef Kelpback = new(
-        "kelpback", "Kelpback", Rarity.Uncommon, Places.DriftwoodCove.Id, 13, 28, null, 650,
+        "kelpback", "Kelpback", Rarity.Uncommon, Places.DriftwoodCove.Id, 13, 28, null, 450,
         KelpCord.Id, 1, 3, null, 0, "creature_lump",
         (0xFF3A8A6A, 0xFF1A4A3A, 0xFF9AE0C0, 0xFFE8604E),
         "A turtle so slow that a kelp forest grows on its back.");
     public static readonly LakeCreatureDef Driftmaw = new(
-        "driftmaw", "Driftmaw", Rarity.Legendary, Places.DriftwoodCove.Id, 22, 3, null, 5_000,
+        "driftmaw", "Driftmaw", Rarity.Legendary, Places.DriftwoodCove.Id, 22, 3, null, 3_500,
         DriftmawFang.Id, 1, 1, FishingItems.TideGem.Id, 3, "creature_maw",
         (0xFF4A5A7A, 0xFF22283A, 0xFFE8E0D0, 0xFFE04A3C),
         "A huge jaw full of driftwood teeth. Old sailors swear it swallowed a boat.");
     public static readonly LakeCreatureDef Mistwisp = new(
-        "mistwisp", "Mistwisp", Rarity.Rare, null, 10, 30, WeatherKind.Fog, 750,
+        "mistwisp", "Mistwisp", Rarity.Rare, null, 10, 30, WeatherKind.Fog, 500,
         WispEssence.Id, 1, 2, null, 0, "creature_serpent",
         (0xFFD8E4F0, 0xFF8A9AB0, 0xFFFFFFFF, 0xFF4AD9C8),
         "A pale shape that rises out of the fog and drifts above the water.");
     public static readonly LakeCreatureDef Thunderjaw = new(
-        "thunderjaw", "Thunderjaw", Rarity.Epic, null, 12, 25, WeatherKind.Thunderstorm, 1_250,
+        "thunderjaw", "Thunderjaw", Rarity.Epic, null, 12, 25, WeatherKind.Thunderstorm, 900,
         ChargedFin.Id, 1, 2, FishingItems.TideGem.Id, 12, "creature_maw",
         (0xFF5A5A8A, 0xFF2A2A4A, 0xFFF2E05A, 0xFFF2E05A),
         "It only rises when lightning hits the water. Its fins still crackle.");

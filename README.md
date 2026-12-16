@@ -135,6 +135,19 @@ planted, swinging it down onto each crop.
 
 Every 1,000 crops a tool breaks adds +1 Fortune for that crop (up to +30).
 
+**Whetstone:** once you own a tool, you can pay coins to **reforge** it with a random edge, as often as
+you like. The edge works whenever its crop is planted. Reinforced tools get 1.5x the bonus and Masterwork
+tools 2x; a reforge costs 5,000 coins on a Basic tool, 50,000 on a Reinforced one and 500,000 on a
+Masterwork one.
+
+| Edge | Rarity | Chance | On a Basic tool |
+|---|---|---|---|
+| Sharp | Common | 40% | +8 Harvest Fortune |
+| Steady | Common | 30% | +4% Farming XP |
+| Brisk | Uncommon | 15% | +4% Farming Speed |
+| Lucky | Rare | 10% | +15 Harvest Fortune |
+| Blessed | Legendary | 5% | +20 Harvest Fortune, +4% Farming Speed |
+
 **Armour:** four pieces, each upgraded Straw → Harvester → Verdant. Wearing a full set gives a bonus.
 
 | Set | Fortune per piece | Full set bonus | Made from |
@@ -322,7 +335,7 @@ some unlock new fish. Your stats:
   Hooks and Spools of Line, or a rarer "Great catch!" River Pearl or Tide Gem. Treasure is what rods and
   fishing armour are made from.
 - **Double Catch**: the chance a catch comes up two at a time.
-- **Creature Chance** (4% from Fishing 5): the chance a **lake creature** takes the bait instead (see below).
+- **Creature Chance** (3% from Fishing 5): the chance a **lake creature** takes the bait instead (see below).
 
 **Rods** (crafted in the Fishing tab from fish and treasure; everyone starts with a Fishing Rod):
 
@@ -338,9 +351,9 @@ some unlock new fish. Your stats:
 
 | Part | Tier 1 | Tier 2 |
 |---|---|---|
-| Hook | Barbed Hook (Fishing 8): +2% Creature Chance | Gnarlhook (18): +4% Creature Chance, +1% Treasure Chance |
-| Line | Reed-Braid Line (10): +15 Fishing Speed | Kelp-Woven Line (15): +30 Fishing Speed, +5% Double Catch |
-| Sinker | Wisp Sinker (12): +1.5% Treasure Chance | Storm Sinker (22): +3% Treasure Chance, +2% Creature Chance |
+| Hook | Barbed Hook (Fishing 8): +1% Creature Chance | Gnarlhook (18): +2% Creature Chance, +0.5% Treasure Chance |
+| Line | Reed-Braid Line (10): +10 Fishing Speed | Kelp-Woven Line (15): +20 Fishing Speed, +3% Double Catch |
+| Sinker | Wisp Sinker (12): +1.5% Treasure Chance | Storm Sinker (22): +3% Treasure Chance, +1% Creature Chance |
 
 **Fishing armour** is worn while fishing (your farming armour is worn at the field): **Oilskin** (Fishing
 5), **Mariner** (12) and **Deepwater** (its hat at 18, boots at 20, waders at 22 and coat at 24), with Fishing Speed and Treasure Chance on every piece and a
@@ -367,21 +380,29 @@ while the game is closed too.
 
 | Creature | Rarity | Where | Fishing level | Fishing XP | Drops |
 |---|---|---|---|---|---|
-| Bog Lurker | Common | Willow Lake | 5 | 200 | 1-2 Lurker Hide |
-| Reed Serpent | Uncommon | Willow Lake | 10 | 450 | 1-2 Reed Scale |
-| Old Gnarlwhisker | Epic | Willow Lake | 18 | 2,000 | Gnarled Whisker, and a River Pearl 1 time in 4 |
-| Barnacle Brute | Common | Driftwood Cove | 8 | 300 | 1-2 Barnacle Cluster |
-| Kelpback | Uncommon | Driftwood Cove | 13 | 650 | 1-3 Kelp Cord |
-| Driftmaw | Legendary | Driftwood Cove | 22 | 5,000 | Driftmaw Fang, and a Tide Gem 1 time in 3 |
-| Mistwisp | Rare | Any lake, in fog | 10 | 750 | 1-2 Wisp Essence |
-| Thunderjaw | Epic | Any lake, in a thunderstorm | 12 | 1,250 | 1-2 Charged Fin, and a Tide Gem 1 time in 12 |
+| Bog Lurker | Common | Willow Lake | 5 | 150 | 1-2 Lurker Hide |
+| Reed Serpent | Uncommon | Willow Lake | 10 | 300 | 1-2 Reed Scale |
+| Old Gnarlwhisker | Epic | Willow Lake | 18 | 1,400 | Gnarled Whisker, and a River Pearl 1 time in 4 |
+| Barnacle Brute | Common | Driftwood Cove | 8 | 200 | 1-2 Barnacle Cluster |
+| Kelpback | Uncommon | Driftwood Cove | 13 | 450 | 1-3 Kelp Cord |
+| Driftmaw | Legendary | Driftwood Cove | 22 | 3,500 | Driftmaw Fang, and a Tide Gem 1 time in 3 |
+| Mistwisp | Rare | Any lake, in fog | 10 | 500 | 1-2 Wisp Essence |
+| Thunderjaw | Epic | Any lake, in a thunderstorm | 12 | 900 | 1-2 Charged Fin, and a Tide Gem 1 time in 12 |
 
-Creature Chance comes from your Fishing level (4% from level 5), better rods, Rumble Bait, fog (+2%) and
-thunderstorms (+3%). Together with prize fish (below), creatures speed up Fishing levels: level 50 now
-takes about 35 hours of fishing at Willow Lake instead of about 48, in line with Farming 50 (see
-[`docs/balance/lake-creatures.md`](docs/balance/lake-creatures.md)).
+Creature Chance comes from your Fishing level (3% from level 5), better rods, rod parts, Rumble Bait,
+hotspots, fog (+2%) and thunderstorms (+3%). Together with prize fish, rod parts and hotspots, creatures
+speed up Fishing levels: level 50 now takes about 34 hours of fishing at Willow Lake instead of about
+48, in line with Farming 50 (see [`docs/balance/lake-creatures.md`](docs/balance/lake-creatures.md)).
 
 ![A Reed Serpent on the line at Willow Lake, with its health bar half gone](docs/screenshots/strip-lake-creature.png)
+
+#### Hotspots
+
+Every 4 to 8 minutes of fishing (while the game is open), a patch of the lake starts to shimmer for 3
+minutes. The farmer casts into it, and catches there get **+25 Fishing Speed, +1% Treasure Chance and +2%
+Creature Chance**.
+
+![A hotspot on Willow Lake with the bobber in it](docs/screenshots/strip-lake-hotspot.png)
 
 #### Prize fish and the trophy wall
 
@@ -392,9 +413,9 @@ catch log, and goes on your **trophy wall**, which gives Fishing Speed for good.
 
 | Grade | Chance per fish (level 0 → 50) | Fishing XP | Collector's bonus | Trophy wall |
 |---|---|---|---|---|
-| Fine ★ | 8% → 16% | 1.5x | 2x the fish's Market price | – |
-| Prize ★★ | 1.5% → 3% | 3x | 5x | +1 Fishing Speed |
-| Record ★★★ | 0.2% → 0.4% | 8x | 15x | +3 Fishing Speed |
+| Fine ★ | 8% → 16% | 1.25x | 2x the fish's Market price | – |
+| Prize ★★ | 1.5% → 3% | 2x | 5x | +1 Fishing Speed |
+| Record ★★★ | 0.2% → 0.4% | 5x | 15x | +3 Fishing Speed |
 
 Only the best grade of each fish counts on the wall, so a Record Golden Carp is worth chasing.
 
