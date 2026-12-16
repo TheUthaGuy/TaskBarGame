@@ -97,7 +97,8 @@ public sealed class AnglerAgent
         {
             case AnglerPhase.Resting when PhaseTime >= RestDuration:
                 double far = Math.Max(NearestCast + 1, engine.FieldLength - 1.5);
-                BobberAt = NearestCast + _rng.NextDouble() * (far - NearestCast);
+                // Into the hotspot when there is one, otherwise anywhere.
+                BobberAt = engine.HotspotAt ?? NearestCast + _rng.NextDouble() * (far - NearestCast);
                 Enter(AnglerPhase.Casting);
                 break;
 

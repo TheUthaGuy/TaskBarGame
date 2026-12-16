@@ -199,6 +199,11 @@ internal sealed class ScreenshotTour
         await NextPhase(AnglerPhase.Reeling, 0.45, TimeSpan.FromSeconds(5));
         SaveStrip("strip-lake-catch.png");
 
+        // A hotspot shimmering on the lake, with the bobber in it.
+        _host.Engine.StartHotspot(at: 9);
+        await NextPhase(AnglerPhase.Waiting, 0.3, TimeSpan.FromSeconds(20));
+        SaveStrip("strip-lake-hotspot.png");
+
         // A lake creature on the line: a Reed Serpent rising out of Willow Lake, half beaten.
         _host.Engine.NextCatchCreature = LakeCreatures.ReedSerpent;
         await NextPhase(AnglerPhase.Fighting, 0.45, TimeSpan.FromSeconds(40));

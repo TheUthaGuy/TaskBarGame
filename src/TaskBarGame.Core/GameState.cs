@@ -377,6 +377,13 @@ public sealed class FishingState
     /// <summary>The best grade caught of each fish, by item id (only Fine and better are kept): the trophy wall.</summary>
     public Dictionary<string, CatchQuality> Trophies { get; set; } = new();
 
+    /// <summary>Seconds the hotspot has left (0 = none), and where it is in crops along the lake.</summary>
+    public double HotspotLeft { get; set; }
+    public double HotspotAt { get; set; }
+
+    /// <summary>Seconds of fishing until the next hotspot.</summary>
+    public double NextHotspotIn { get; set; } = Hotspots.MinGapSeconds;
+
     /// <summary>Lake creatures landed, by creature id.</summary>
     public Dictionary<string, long> Creatures { get; set; } = new();
 
@@ -389,6 +396,9 @@ public sealed class FishingState
         Creatures ??= new();
         Trophies ??= new();
         Parts ??= new();
+        if (!double.IsFinite(HotspotLeft) || HotspotLeft < 0 || HotspotLeft > Hotspots.Seconds) HotspotLeft = 0;
+        if (!double.IsFinite(HotspotAt) || HotspotAt < 0) HotspotAt = 0;
+        if (!double.IsFinite(NextHotspotIn) || NextHotspotIn < 0 || NextHotspotIn > Hotspots.MaxGapSeconds) NextHotspotIn = Hotspots.MinGapSeconds;
         foreach (var key in Parts.Keys.ToList())
         {
             if (!RodParts.IsSlot(key) || Parts[key] <= 0) Parts.Remove(key);

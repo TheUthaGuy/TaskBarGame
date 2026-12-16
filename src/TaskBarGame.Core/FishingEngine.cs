@@ -95,6 +95,7 @@ public sealed partial class GameEngine
             }
         }
         State.Fishing.Location = place;
+        State.Fishing.HotspotLeft = 0; // a hotspot stays on its own lake
         if (place != Places.Field) State.Fishing.LastLake = place;
         if (!_quiet) Travelled?.Invoke();
         RaiseChanged();
@@ -172,6 +173,7 @@ public sealed partial class GameEngine
         sources.Add(($"Fish collections ({tiers} tier{(tiers == 1 ? "" : "s")})", new FishingBonus(Treasure: tiers * FishCollections.TreasurePerTier)));
         if (ActiveBait is { } bait) sources.Add((bait.Name, Baits.Bonus[bait.Id]));
         sources.Add(($"{Weather.Name} (weather)", Weather.Fishing));
+        if (HotspotAt is not null) sources.Add(($"Hotspot ({Math.Ceiling(HotspotSecondsLeft / 60):0}m left)", Hotspots.Bonus));
         if (ActivePet(PetSkill.Fishing) is { } pet) sources.Add(($"{pet.Name}, level {PetLevel(pet)} (pet)", PetFishingBonus));
         return sources.Where(s => !s.Item2.IsEmpty).ToList();
     }
@@ -500,6 +502,7 @@ public sealed partial class GameEngine
     /// <summary>Fishing while the game was closed: catches at <see cref="OfflineEfficiency"/> speed.</summary>
     private void FishOffline(LakeDef lake, double seconds, OfflineReport report)
     {
+        State.Fishing.HotspotLeft = 0; // hotspots only come while you watch
         double xpBefore = State.Fishing.Xp;
         long treasuresBefore = State.Fishing.Treasures;
         long coinsBefore = State.Coins;

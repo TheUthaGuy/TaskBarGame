@@ -209,6 +209,7 @@ public partial class StripWindow : Window
         Engine.PestAppeared += OnPestAppeared;
         Engine.PestSquashed += OnPestSquashed;
         Engine.ContestStarted += OnContestStarted;
+        Engine.HotspotStarted += OnHotspotStarted;
         Engine.ContestMedalReached += OnContestMedalReached;
         Engine.ContestEnded += OnContestEnded;
     }

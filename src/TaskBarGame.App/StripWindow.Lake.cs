@@ -39,6 +39,8 @@ public partial class StripWindow
     private Image _catchImage = new();
     private Image _creatureImage = new();
     private Border _creatureHealth = new();
+    private Canvas _hotspot = new();
+    private readonly List<Image> _hotspotSparkles = new();
     private Rectangle _creatureHealthFill = new();
     private Border? _lakeArea;
     private Image _travelIcon = new();
@@ -89,6 +91,29 @@ public partial class StripWindow
             rowan.MouseRightButtonUp += (_, e) => { OpenMainMenu(rowan); e.Handled = true; };
             Place(_stripLayer, rowan, TileLeft(length), _tileTop - PontoonLift * _unit);
         }
+
+        // A hotspot: a bright patch of water with sparkles over it.
+        _hotspot = new Canvas { IsHitTestVisible = false, Visibility = Visibility.Hidden };
+        _hotspot.Children.Add(new Rectangle
+        {
+            Width = 2 * _tile,
+            Height = 2 * _unit,
+            Fill = Format.Brush("#88CDEEFF"),
+            RadiusX = _unit,
+            RadiusY = _unit,
+        });
+        Canvas.SetTop(_hotspot.Children[0], 0);
+        _hotspotSparkles.Clear();
+        for (int i = 0; i < 4; i++)
+        {
+            var sparkle = new Image { Source = _host.Sprites["sparkle"], Width = 5 * _unit, Height = 5 * _unit, Stretch = Stretch.Fill };
+            RenderOptions.SetBitmapScalingMode(sparkle, BitmapScalingMode.NearestNeighbor);
+            Canvas.SetLeft(sparkle, (2 + i * 7) * _unit);
+            Canvas.SetTop(sparkle, -(4 + (i % 2) * 3) * _unit);
+            _hotspot.Children.Add(sparkle);
+            _hotspotSparkles.Add(sparkle);
+        }
+        _stripLayer.Children.Add(_hotspot);
 
         // The line, the bobber, the "!" when something bites, and the catch flying in.
         _lineFigure = new PathFigure { IsFilled = false, IsClosed = false };
@@ -289,6 +314,19 @@ public partial class StripWindow
             _lastPhase = angler.Phase;
         }
 
+        if (Engine.HotspotAt is { } hotspotAt)
+        {
+            Canvas.SetLeft(_hotspot, Math.Round((TileLeft(0) + hotspotAt * _tile - 0.5 * _tile) / _unit) * _unit);
+            Canvas.SetTop(_hotspot, surface - _unit);
+            for (int i = 0; i < _hotspotSparkles.Count; i++)
+                _hotspotSparkles[i].Visibility = ((int)(_time * 3) + i) % 3 == 0 ? Visibility.Hidden : Visibility.Visible;
+            _hotspot.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            _hotspot.Visibility = Visibility.Hidden;
+        }
+
         Point? bobber = null, lineEnd = null;
         double sag = 0;
         _catchImage.Visibility = Visibility.Hidden;
@@ -419,6 +457,14 @@ public partial class StripWindow
         QueueToast($"{tierUp.Fish.Name.ToUpperInvariant()} COLLECTION {Format.Roman(tierUp.NewTier)}",
             $"+{FishCollections.TreasurePerTier:0.##}% Treasure Chance · +{FishCollections.FishingXpPerTier * tierUp.NewTier} Fishing XP",
             ViewModels.CropBrushes.Get(Items.Of(tierUp.Fish)), 4, PopupKind.Collection);
+    }
+
+    /// <summary>A hotspot appeared: say so over it.</summary>
+    private void OnHotspotStarted(HotspotAppeared hotspot)
+    {
+        if (!_expanded || _hiddenForFullscreen || _unit <= 0 || !Settings.ShowFloatingText) return;
+        double x = TileLeft(0) + hotspot.At * _tile;
+        AddTextFloater("HOTSPOT!", x, _tileTop - 6 * _unit - _fontSize, FishingBrush, life: 2.5);
     }
 
     /// <summary>A lake creature took the bait: its name over the water, and a pop-up the first time.</summary>

@@ -252,6 +252,7 @@ public sealed partial class GameEngine
         WeatherTick(seconds);
         PestTick(seconds);
         FairTick(seconds);
+        HotspotTick(seconds);
     }
 
     private void GrowCrops(double seconds)
