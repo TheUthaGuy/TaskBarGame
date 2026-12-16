@@ -356,6 +356,9 @@ public sealed class FishingState
     /// <summary>1-5: Fishing Rod, Angler's, Lakewarden, Stormcatcher, Tidecaller.</summary>
     public int Rod { get; set; } = 1;
 
+    /// <summary>Rod part tiers: "Hook", "Line" and "Sinker" (missing = none).</summary>
+    public Dictionary<string, int> Parts { get; set; } = new();
+
     /// <summary>Fishing armour tier worn in each slot (0 = nothing).</summary>
     public Dictionary<ArmourSlot, int> Armour { get; set; } = new();
 
@@ -385,6 +388,12 @@ public sealed class FishingState
         Armour ??= new();
         Creatures ??= new();
         Trophies ??= new();
+        Parts ??= new();
+        foreach (var key in Parts.Keys.ToList())
+        {
+            if (!RodParts.IsSlot(key) || Parts[key] <= 0) Parts.Remove(key);
+            else Parts[key] = Math.Min(Parts[key], RodParts.MaxTier);
+        }
         foreach (var key in Trophies.Keys.ToList())
             if (!Items.TryGet(key, out var fish) || fish.Kind != ItemKind.Fish
                 || Trophies[key] is <= CatchQuality.Normal or > CatchQuality.Record) Trophies.Remove(key);

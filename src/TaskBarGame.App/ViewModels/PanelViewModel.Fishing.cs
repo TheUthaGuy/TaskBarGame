@@ -30,6 +30,7 @@ public sealed partial class PanelViewModel
     public IReadOnlyList<PlaceRow> PlaceRows { get; private set; } = Array.Empty<PlaceRow>();
     public IReadOnlyList<UpgradeRow> RodRows { get; private set; } = Array.Empty<UpgradeRow>();
     public IReadOnlyList<UpgradeRow> FishingArmourRows { get; private set; } = Array.Empty<UpgradeRow>();
+    public IReadOnlyList<UpgradeRow> RodPartRows { get; private set; } = Array.Empty<UpgradeRow>();
     public IReadOnlyList<BaitRow> BaitRows { get; private set; } = Array.Empty<BaitRow>();
     public IReadOnlyList<TradeRow> BaitTableRows { get; private set; } = Array.Empty<TradeRow>();
     public IReadOnlyList<TradeRow> JunkShopRows { get; private set; } = Array.Empty<TradeRow>();
@@ -95,6 +96,7 @@ public sealed partial class PanelViewModel
             .ToList();
         RodRows = new[] { new UpgradeRow(_host, UpgradeKind.Rod, Rods.Target) };
         FishingArmourRows = Armour.Slots.Select(s => new UpgradeRow(_host, UpgradeKind.FishingArmour, s.ToString())).ToList();
+        RodPartRows = RodParts.Slots.Select(s => new UpgradeRow(_host, UpgradeKind.RodPart, s)).ToList();
         BaitRows = new[] { new BaitRow(_host, null, Done) }
             .Concat(Baits.All.Select(b => new BaitRow(_host, b, Done)))
             .ToList();
@@ -186,7 +188,7 @@ public sealed partial class PanelViewModel
         }
 
         // ---- equipment, bait and trades
-        foreach (var row in RodRows.Concat(FishingArmourRows)) row.Update();
+        foreach (var row in RodRows.Concat(RodPartRows).Concat(FishingArmourRows)) row.Update();
         ReadyFishingUpgrades = Engine.ReadyRecipes().Count(r => r.IsFishing) + Engine.ReadyJunkTrades().Count();
         foreach (var row in BaitRows) row.Update();
         foreach (var row in BaitTableRows.Concat(JunkShopRows)) row.Update();

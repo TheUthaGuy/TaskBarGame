@@ -133,6 +133,9 @@ public sealed partial class GameEngine
 
     public int GetFishingArmourTier(ArmourSlot slot) => State.Fishing.Armour.GetValueOrDefault(slot);
 
+    /// <summary>The tier of the hook, line or sinker on your rod (0 = none).</summary>
+    public int GetRodPartTier(string slot) => State.Fishing.Parts.GetValueOrDefault(slot);
+
     /// <summary>The best fishing armour set you're wearing all four pieces of (0 = none).</summary>
     public int FullFishingSetTier => Armour.Slots.Min(GetFishingArmourTier);
 
@@ -159,6 +162,8 @@ public sealed partial class GameEngine
             ($"Fishing Level {FishingLevel}", FishingSkill.Bonus(FishingLevel)),
             (Rods.Name(RodTier), Rods.Bonus(RodTier)),
         };
+        foreach (var slot in RodParts.Slots)
+            sources.Add((RodParts.Name(slot, GetRodPartTier(slot)), RodParts.Bonus(slot, GetRodPartTier(slot))));
         foreach (var slot in Armour.Slots)
             sources.Add((FishingArmour.Name(slot, GetFishingArmourTier(slot)), FishingArmour.Bonus(GetFishingArmourTier(slot))));
         sources.Add(($"{FishingArmour.SetName(FullFishingSetTier)} set bonus", FishingArmour.SetBonus(FullFishingSetTier)));

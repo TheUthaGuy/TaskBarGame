@@ -112,6 +112,23 @@ public sealed class SpriteCache
         return this[item.Sprite];
     }
 
+    /// <summary>Each rod part tier's colours (main, dark, light). Tier 0 (not made yet) is shown faded.</summary>
+    private static readonly (uint A, uint a, uint E)[] RodPartColours =
+    {
+        (0xFF8A8A8A, 0xFF4A4A4A, 0xFFC8D0D8),
+        (0xFFC8D0D8, 0xFF6A7480, 0xFFFFFFFF), // tier 1: steel
+        (0xFF4AD9C8, 0xFF1A6A62, 0xFFD2F6FF), // tier 2: tide blue
+    };
+
+    /// <summary>A hook, line or sinker in its tier's colours.</summary>
+    public BitmapSource RodPartIcon(string slot, int tier)
+    {
+        tier = Math.Clamp(tier, 0, RodParts.MaxTier);
+        var c = RodPartColours[tier];
+        return Recolored("part_" + slot.ToLowerInvariant(), $"t{tier}",
+            new Dictionary<char, uint> { ['A'] = c.A, ['a'] = c.a, ['E'] = c.E }, faded: tier == 0);
+    }
+
     /// <summary>A lake creature in its own colours (<paramref name="found"/> false = a dark outline).</summary>
     public BitmapSource CreatureIcon(LakeCreatureDef creature, bool found = true)
     {

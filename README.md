@@ -334,6 +334,14 @@ some unlock new fish. Your stats:
 | Stormcatcher Rod | Epic | 20 | +65 | +1.5% | +3% |
 | Tidecaller Rod | Legendary | 24 | +80 | +2.5% | +4% |
 
+**Rod parts** (Fishing tab) fit whatever rod you hold, and are made from lake creature drops:
+
+| Part | Tier 1 | Tier 2 |
+|---|---|---|
+| Hook | Barbed Hook (Fishing 8): +2% Creature Chance | Gnarlhook (18): +4% Creature Chance, +1% Treasure Chance |
+| Line | Reed-Braid Line (10): +15 Fishing Speed | Kelp-Woven Line (15): +30 Fishing Speed, +5% Double Catch |
+| Sinker | Wisp Sinker (12): +1.5% Treasure Chance | Storm Sinker (22): +3% Treasure Chance, +2% Creature Chance |
+
 **Fishing armour** is worn while fishing (your farming armour is worn at the field): **Oilskin** (Fishing
 5), **Mariner** (12) and **Deepwater** (its hat at 18, boots at 20, waders at 22 and coat at 24), with Fishing Speed and Treasure Chance on every piece and a
 set bonus for all four.

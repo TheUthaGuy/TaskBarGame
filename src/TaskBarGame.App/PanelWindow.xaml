@@ -544,6 +544,11 @@
                                        Text="Fishing Rod → Angler's → Lakewarden → Stormcatcher → Tidecaller. Each is made from fish and treasure, and needs a Fishing level." />
                             <ItemsControl ItemsSource="{Binding RodRows}" ItemTemplate="{StaticResource UpgradeRowTemplate}" />
 
+                            <TextBlock Text="Rod parts" Style="{StaticResource H3}" Margin="2,12,0,2" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap"
+                                       Text="A hook, a line and a sinker, fitted to whatever rod you hold. They're made from what lake creatures drop." />
+                            <ItemsControl ItemsSource="{Binding RodPartRows}" ItemTemplate="{StaticResource UpgradeRowTemplate}" />
+
                             <TextBlock Text="Fishing armour" Style="{StaticResource H3}" Margin="2,12,0,2" />
                             <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap"
                                        Text="Oilskin → Mariner → Deepwater. Worn while fishing (your farming armour is worn at the field). Wear all four pieces of a set for its set bonus." />

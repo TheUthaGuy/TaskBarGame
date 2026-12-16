@@ -365,6 +365,49 @@ public static class Rods
 }
 
 /// <summary>
+/// Rod parts: a hook, a line and a sinker fitted to whatever rod you hold, each with two tiers.
+/// They're made from lake creature drops, so fighting creatures is how you tune your rod.
+/// </summary>
+public static class RodParts
+{
+    public const int MaxTier = 2;
+
+    public const string Hook = "Hook";
+    public const string Line = "Line";
+    public const string Sinker = "Sinker";
+
+    public static readonly IReadOnlyList<string> Slots = new[] { Hook, Line, Sinker };
+
+    private static readonly Dictionary<string, (string Name, FishingBonus Bonus)[]> Tiers = new()
+    {
+        [Hook] = new[]
+        {
+            ("No hook", new FishingBonus()),
+            ("Barbed Hook", new FishingBonus(Creature: 2)),
+            ("Gnarlhook", new FishingBonus(Treasure: 1, Creature: 4)),
+        },
+        [Line] = new[]
+        {
+            ("No line", new FishingBonus()),
+            ("Reed-Braid Line", new FishingBonus(Speed: 15)),
+            ("Kelp-Woven Line", new FishingBonus(Speed: 30, DoubleCatch: 5)),
+        },
+        [Sinker] = new[]
+        {
+            ("No sinker", new FishingBonus()),
+            ("Wisp Sinker", new FishingBonus(Treasure: 1.5)),
+            ("Storm Sinker", new FishingBonus(Treasure: 3, Creature: 2)),
+        },
+    };
+
+    public static bool IsSlot(string? slot) => slot is not null && Tiers.ContainsKey(slot);
+
+    public static string Name(string slot, int tier) => Tiers[slot][Math.Clamp(tier, 0, MaxTier)].Name;
+
+    public static FishingBonus Bonus(string slot, int tier) => Tiers[slot][Math.Clamp(tier, 0, MaxTier)].Bonus;
+}
+
+/// <summary>
 /// Fishing armour: four pieces, each upgraded through three sets, like the farming armour.
 /// It's worn while fishing (and the farming armour while farming), so it only gives fishing stats.
 /// </summary>

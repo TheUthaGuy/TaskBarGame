@@ -136,6 +136,7 @@ public sealed class UpgradeRow : ObservableObject
         UpgradeKind.Compactor => _host.Sprites.CompactorIcon(tier),
         UpgradeKind.Rod => _host.Sprites.RodIcon(tier),
         UpgradeKind.FishingArmour => _host.Sprites.FishingArmourIcon(Enum.Parse<ArmourSlot>(Target), tier),
+        UpgradeKind.RodPart => _host.Sprites.RodPartIcon(Target, tier),
         _ => _host.Sprites.TalismanIcon(Enum.Parse<TalismanFamily>(Target), tier),
     };
 
@@ -146,6 +147,7 @@ public sealed class UpgradeRow : ObservableObject
         UpgradeKind.Compactor => Compactors.Name(tier),
         UpgradeKind.Rod => Rods.Name(tier),
         UpgradeKind.FishingArmour => FishingArmour.Name(Enum.Parse<ArmourSlot>(Target), tier),
+        UpgradeKind.RodPart => RodParts.Name(Target, tier),
         _ => Talismans.Name(Enum.Parse<TalismanFamily>(Target), tier),
     };
 }

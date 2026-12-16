@@ -408,6 +408,7 @@ public sealed partial class GameEngine
         UpgradeKind.Compactor => State.Compactor,
         UpgradeKind.Rod => State.Fishing.Rod,
         UpgradeKind.FishingArmour => GetFishingArmourTier(Enum.Parse<ArmourSlot>(target)),
+        UpgradeKind.RodPart => GetRodPartTier(target),
         _ => GetTalismanTier(Enum.Parse<TalismanFamily>(target)),
     };
 
@@ -482,6 +483,9 @@ public sealed partial class GameEngine
                 break;
             case UpgradeKind.FishingArmour:
                 State.Fishing.Armour[Enum.Parse<ArmourSlot>(recipe.Target)] = recipe.Tier;
+                break;
+            case UpgradeKind.RodPart:
+                State.Fishing.Parts[recipe.Target] = recipe.Tier;
                 break;
         }
         State.Stats.ItemsCrafted++;
