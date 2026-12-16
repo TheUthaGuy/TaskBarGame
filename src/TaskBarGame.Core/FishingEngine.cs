@@ -8,6 +8,10 @@ namespace TaskBarGame.Core;
 /// <param name="Bait">The bait used up on this catch, or null.</param>
 /// <param name="BaitRanOut">That was the last of the chosen bait.</param>
 /// <param name="AutoSoldCoins">Coins from selling it straight away (auto-sell is on for it).</param>
+/// <param name="Creature">A lake creature was landed: <paramref name="Item"/> is its drop.</param>
+/// <param name="Quality">How good the fish is (Normal for everything that isn't a fish).</param>
+/// <param name="QualityCoins">The collector's coin bonus for a Fine, Prize or Record fish.</param>
+/// <param name="NewTrophy">The first fish of this grade (or better) of its kind: it goes on the trophy wall.</param>
 public sealed record CatchResult(
     ItemDef Item,
     long Count,
@@ -17,10 +21,17 @@ public sealed record CatchResult(
     bool First,
     ItemDef? Bait,
     bool BaitRanOut = false,
-    long AutoSoldCoins = 0);
+    long AutoSoldCoins = 0,
+    CreatureCatch? Creature = null,
+    CatchQuality Quality = CatchQuality.Normal,
+    long QualityCoins = 0,
+    bool NewTrophy = false);
 
 /// <summary>A fish collection reached a new tier.</summary>
 public sealed record FishCollectionTierUp(FishingItemDef Fish, int NewTier);
+
+/// <summary>A lake creature, and its chance per catch on a lake right now (0 when it can't turn up).</summary>
+public sealed record CreatureChance(LakeCreatureDef Creature, double Percent, bool Unlocked);
 
 /// <summary>One line of "What's biting": an item, its chance per catch and the level it needs.</summary>
 public sealed record BiteChance(CatchEntry Entry, double Percent, bool Unlocked);
@@ -84,6 +95,7 @@ public sealed partial class GameEngine
             }
         }
         State.Fishing.Location = place;
+        State.Fishing.HotspotLeft = 0; // a hotspot stays on its own lake
         if (place != Places.Field) State.Fishing.LastLake = place;
         if (!_quiet) Travelled?.Invoke();
         RaiseChanged();
@@ -122,6 +134,9 @@ public sealed partial class GameEngine
 
     public int GetFishingArmourTier(ArmourSlot slot) => State.Fishing.Armour.GetValueOrDefault(slot);
 
+    /// <summary>The tier of the hook, line or sinker on your rod (0 = none).</summary>
+    public int GetRodPartTier(string slot) => State.Fishing.Parts.GetValueOrDefault(slot);
+
     /// <summary>The best fishing armour set you're wearing all four pieces of (0 = none).</summary>
     public int FullFishingSetTier => Armour.Slots.Min(GetFishingArmourTier);
 
@@ -143,17 +158,22 @@ public sealed partial class GameEngine
     {
         var sources = new List<(string, FishingBonus)>
         {
-            ("Everyone", new FishingBonus(Treasure: BaseTreasureChance)),
+            ("Everyone", new FishingBonus(Treasure: BaseTreasureChance,
+                Creature: FishingLevel >= LakeCreatures.FishingLevel ? LakeCreatures.BaseChance : 0)),
             ($"Fishing Level {FishingLevel}", FishingSkill.Bonus(FishingLevel)),
             (Rods.Name(RodTier), Rods.Bonus(RodTier)),
         };
+        foreach (var slot in RodParts.Slots)
+            sources.Add((RodParts.Name(slot, GetRodPartTier(slot)), RodParts.Bonus(slot, GetRodPartTier(slot))));
         foreach (var slot in Armour.Slots)
             sources.Add((FishingArmour.Name(slot, GetFishingArmourTier(slot)), FishingArmour.Bonus(GetFishingArmourTier(slot))));
         sources.Add(($"{FishingArmour.SetName(FullFishingSetTier)} set bonus", FishingArmour.SetBonus(FullFishingSetTier)));
+        if (TrophySpeed > 0) sources.Add(($"Trophy wall ({State.Fishing.Trophies.Count(t => t.Value >= CatchQuality.Prize)} trophies)", new FishingBonus(Speed: TrophySpeed)));
         int tiers = FishCollectionTiers;
         sources.Add(($"Fish collections ({tiers} tier{(tiers == 1 ? "" : "s")})", new FishingBonus(Treasure: tiers * FishCollections.TreasurePerTier)));
         if (ActiveBait is { } bait) sources.Add((bait.Name, Baits.Bonus[bait.Id]));
         sources.Add(($"{Weather.Name} (weather)", Weather.Fishing));
+        if (HotspotAt is not null) sources.Add(($"Hotspot ({Math.Ceiling(HotspotSecondsLeft / 60):0}m left)", Hotspots.Bonus));
         if (ActivePet(PetSkill.Fishing) is { } pet) sources.Add(($"{pet.Name}, level {PetLevel(pet)} (pet)", PetFishingBonus));
         return sources.Where(s => !s.Item2.IsEmpty).ToList();
     }
@@ -176,11 +196,66 @@ public sealed partial class GameEngine
     /// <summary>Chance in percent that a (non-treasure) catch comes up two at a time.</summary>
     public double DoubleCatchChance => Math.Min(100, FishingStats.DoubleCatch);
 
+    /// <summary>
+    /// Chance in percent that a catch is a lake creature, wherever one can turn up (from
+    /// <see cref="LakeCreatures.FishingLevel"/>). See <see cref="CreatureChanceAt"/> for one lake.
+    /// </summary>
+    public double CreatureChance => FishingLevel < LakeCreatures.FishingLevel ? 0 : Math.Clamp(FishingStats.Creature, 0, 100);
+
+    /// <summary>Creature Chance on a lake now: 0 if no creature there can turn up at your level, in this weather.</summary>
+    public double CreatureChanceAt(LakeDef lake) => LakeCreatures.In(lake).Any(IsRising) ? CreatureChance : 0;
+
+    /// <summary>Whether a creature can turn up now: your Fishing level is high enough, and it's the right weather.</summary>
+    public bool IsRising(LakeCreatureDef creature) =>
+        creature.FishingLevel <= FishingLevel && (creature.Weather is null || creature.Weather == Weather.Kind);
+
+    /// <summary>Every creature of a lake, with its chance per catch now.</summary>
+    public IReadOnlyList<CreatureChance> CreatureChances(LakeDef lake)
+    {
+        var creatures = LakeCreatures.In(lake).ToList();
+        double total = creatures.Where(IsRising).Sum(c => c.Weight);
+        double chance = CreatureChanceAt(lake);
+        return creatures
+            .Select(c => new CreatureChance(c, IsRising(c) && total > 0 ? c.Weight / total * chance : 0, IsRising(c)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Makes the next catch this lake creature, whatever the rolls (for the screenshot tour). It's
+    /// used up by that catch, and ignored if the creature doesn't live in the lake fished on.
+    /// </summary>
+    public LakeCreatureDef? NextCatchCreature { get; set; }
+
+    /// <summary>The chance in percent that a fish is this grade, at your Fishing level.</summary>
+    public double QualityChance(CatchQuality quality) => CatchQualities.Chance(quality, FishingLevel);
+
+    private CatchQuality RollQuality()
+    {
+        double roll = _rng.NextDouble() * 100;
+        foreach (var grade in CatchQualities.Grades.Reverse())
+        {
+            double chance = QualityChance(grade);
+            if (roll < chance) return grade;
+            roll -= chance;
+        }
+        return CatchQuality.Normal;
+    }
+
+    /// <summary>The best grade of a fish you've ever caught (Normal if none better).</summary>
+    public CatchQuality BestQuality(ItemDef item) => State.Fishing.Trophies.GetValueOrDefault(item.Id);
+
+    /// <summary>Fishing Speed from the trophy wall: every Prize and Record fish you've ever caught.</summary>
+    public int TrophySpeed => State.Fishing.Trophies.Values.Sum(CatchQualities.TrophySpeed);
+
+    /// <summary>How many of a lake creature you've landed.</summary>
+    public long TimesLanded(LakeCreatureDef creature) => State.Fishing.Creatures.GetValueOrDefault(creature.Id);
+
     /// <summary>Average seconds for a fish to bite: <see cref="BaseWaitSeconds"/> ÷ (1 + Fishing Speed ÷ 100).</summary>
     public double AverageWaitSeconds => BaseWaitSeconds / (1 + Math.Max(0, FishingSpeed) / 100.0);
 
-    /// <summary>Average seconds from one catch to the next.</summary>
-    public double CatchCycleSeconds => AverageWaitSeconds + CatchOverheadSeconds;
+    /// <summary>Average seconds from one catch to the next (counting the time spent fighting creatures).</summary>
+    public double CatchCycleSeconds => AverageWaitSeconds + CatchOverheadSeconds
+        + CreatureChanceAt(CurrentLake ?? LastLake) / 100 * LakeCreatures.FightSeconds;
 
     public double CatchesPerHour => 3600 / CatchCycleSeconds;
 
@@ -195,18 +270,24 @@ public sealed partial class GameEngine
     {
         var biting = lake.Catches.Where(IsBiting).ToList();
         double total = biting.Sum(c => c.Weight);
-        double notTreasure = 1 - TreasureChance / 100;
+        double notTreasure = (1 - CreatureChanceAt(lake) / 100) * (1 - TreasureChance / 100);
         return lake.Catches
             .Select(c => new BiteChance(c, IsBiting(c) && total > 0 ? c.Weight / total * notTreasure * 100 : 0, IsBiting(c)))
             .ToList();
     }
 
-    /// <summary>Chance in percent of each treasure per catch.</summary>
-    public IReadOnlyList<(TreasureEntry Entry, double Percent)> TreasureChances()
+    /// <summary>Chance in percent of each treasure per catch (on <paramref name="lake"/>, where creatures take some catches).</summary>
+    public IReadOnlyList<(TreasureEntry Entry, double Percent)> TreasureChances(LakeDef? lake = null)
     {
         double total = Places.Treasure.Sum(t => t.Weight);
-        return Places.Treasure.Select(t => (t, t.Weight / total * TreasureChance)).ToList();
+        double notCreature = 1 - CreatureChanceAt(lake ?? CurrentLake ?? LastLake) / 100;
+        return Places.Treasure.Select(t => (t, t.Weight / total * TreasureChance * notCreature)).ToList();
     }
+
+    /// <summary>The average Market value of the drops from one creature.</summary>
+    private double CreatureValue(LakeCreatureDef creature) =>
+        (creature.LootMin + creature.LootMax) / 2.0 * MarketPrice(creature.Loot)
+        + (creature.RareLoot is { } rare ? MarketPrice(rare) / creature.RareOneIn : 0);
 
     /// <summary>
     /// Roughly how many coins an hour fishing on a lake makes if you sold every catch to the Market
@@ -216,7 +297,8 @@ public sealed partial class GameEngine
     {
         double perCatch = BiteChances(lake).Sum(b => b.Percent / 100 * MarketPrice(b.Entry.Item))
             * (1 + DoubleCatchChance / 100)
-            + TreasureChances().Sum(t => t.Percent / 100 * MarketPrice(t.Entry.Item));
+            + TreasureChances(lake).Sum(t => t.Percent / 100 * MarketPrice(t.Entry.Item))
+            + CreatureChances(lake).Sum(c => c.Percent / 100 * CreatureValue(c.Creature));
         return perCatch * CatchesPerHour;
     }
 
@@ -270,7 +352,7 @@ public sealed partial class GameEngine
         int levelBefore = FishingLevel;
 
         // The bait counts for this catch, then it's used up.
-        double treasureChance = TreasureChance, doubleChance = DoubleCatchChance;
+        double treasureChance = TreasureChance, doubleChance = DoubleCatchChance, creatureChance = CreatureChanceAt(lake);
         var bait = ActiveBait;
         if (bait is not null) AddItem(bait, -1);
 
@@ -278,7 +360,28 @@ public sealed partial class GameEngine
         long count = 1;
         double xp;
         bool treasure = false, great = false;
-        if (_rng.NextDouble() * 100 < treasureChance)
+        var quality = CatchQuality.Normal;
+        CreatureCatch? creature = null;
+        var forced = NextCatchCreature is { } next && LakeCreatures.In(lake).Contains(next) ? next : null;
+        NextCatchCreature = null;
+        if (forced is not null || (creatureChance > 0 && _rng.NextDouble() * 100 < creatureChance))
+        {
+            // A lake creature: it always drops its loot, and sometimes something rarer.
+            var def = forced ?? Pick(LakeCreatures.In(lake).Where(IsRising).ToList(), c => c.Weight);
+            item = def.Loot;
+            count = Math.Min(def.LootMax, def.LootMin + (int)(_rng.NextDouble() * (def.LootMax - def.LootMin + 1)));
+            xp = def.Xp;
+            ItemDef? rare = def.RareLoot is { } r && _rng.NextDouble() * def.RareOneIn < 1 ? r : null;
+            if (rare is not null)
+            {
+                AddItem(rare, 1);
+                State.Fishing.Caught[rare.Id] = TimesCaught(rare) + 1;
+            }
+            long landed = TimesLanded(def);
+            State.Fishing.Creatures[def.Id] = landed + 1;
+            creature = new CreatureCatch(def, count, rare, landed == 0);
+        }
+        else if (_rng.NextDouble() * 100 < treasureChance)
         {
             var entry = Pick(Places.Treasure, t => t.Weight);
             item = entry.Item;
@@ -292,6 +395,11 @@ public sealed partial class GameEngine
             item = entry.Item;
             if (_rng.NextDouble() * 100 < doubleChance) count = 2;
             xp = entry.Xp * count;
+            if (item.Kind == ItemKind.Fish)
+            {
+                quality = RollQuality();
+                xp *= CatchQualities.XpMultiplier(quality);
+            }
         }
 
         bool first = TimesCaught(item) == 0;
@@ -318,7 +426,23 @@ public sealed partial class GameEngine
             State.Fishing.Xp += (double)tier * FishCollections.FishingXpPerTier;
 
         bool ranOut = bait is not null && GetItem(bait) == 0;
-        var result = new CatchResult(item, count, xp, treasure, great, first, bait, ranOut, soldCoins);
+        // A Fine, Prize or Record fish: a collector pays a bonus, and the first of its grade goes on the trophy wall.
+        long qualityCoins = 0;
+        bool newTrophy = false;
+        if (quality != CatchQuality.Normal)
+        {
+            qualityCoins = (long)Math.Round(MarketPrice(item) * CatchQualities.CoinMultiplier(quality));
+            State.Coins += qualityCoins;
+            State.Stats.CoinsEarned += qualityCoins;
+            if (quality > BestQuality(item))
+            {
+                State.Fishing.Trophies[item.Id] = quality;
+                newTrophy = true;
+            }
+        }
+
+        var result = new CatchResult(item, count, xp, treasure, great, first, bait, ranOut, soldCoins, creature,
+            quality, qualityCoins, newTrophy);
         if (!_quiet)
         {
             Caught?.Invoke(result);
@@ -360,6 +484,9 @@ public sealed partial class GameEngine
         foreach (var lake in Places.Lakes)
         foreach (var entry in lake.Catches.Where(c => NewAt(c.FishingLevel)))
             rewards.Add($"New catch at {lake.Name}: {entry.Item.Name}");
+        if (NewAt(LakeCreatures.FishingLevel)) rewards.Add($"Lake creatures: +{LakeCreatures.BaseChance:0.##}% Creature Chance");
+        foreach (var creature in LakeCreatures.All.Where(c => NewAt(c.FishingLevel)))
+            rewards.Add($"New lake creature: {creature.Name} ({creature.Where}{(creature.Weather is { } w ? ", " + Weathers.Get(w).Name.ToLowerInvariant() : "")})");
         foreach (var recipe in Recipes.All.Where(r => r.IsFishing && NewAt(r.FishingLevel)))
             rewards.Add($"{recipe.ResultName} to craft");
         foreach (var trade in Trades.From(TradeSource.BaitTable).Where(t => NewAt(t.FishingLevel)))
@@ -375,6 +502,7 @@ public sealed partial class GameEngine
     /// <summary>Fishing while the game was closed: catches at <see cref="OfflineEfficiency"/> speed.</summary>
     private void FishOffline(LakeDef lake, double seconds, OfflineReport report)
     {
+        State.Fishing.HotspotLeft = 0; // hotspots only come while you watch
         double xpBefore = State.Fishing.Xp;
         long treasuresBefore = State.Fishing.Treasures;
         long coinsBefore = State.Coins;
@@ -391,6 +519,7 @@ public sealed partial class GameEngine
             {
                 var result = CatchInternal(lake);
                 report.FishCaught += result.Count;
+                if (result.Creature is not null) report.CreaturesLanded++;
                 report.Caught[result.Item.Id] = report.Caught.GetValueOrDefault(result.Item.Id) + result.Count;
                 if (result.BaitRanOut) report.BaitRanOut = result.Bait!.Name;
             }

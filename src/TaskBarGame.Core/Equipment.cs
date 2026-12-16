@@ -217,7 +217,7 @@ public readonly record struct StatBonus(int Fortune = 0, int Speed = 0, int Sell
     }
 }
 
-public enum UpgradeKind { Tool, Armour, Talisman, Compactor, Rod, FishingArmour }
+public enum UpgradeKind { Tool, Armour, Talisman, Compactor, Rod, FishingArmour, RodPart }
 
 public sealed record Ingredient(string ItemId, long Count)
 {
@@ -249,11 +249,12 @@ public sealed record Recipe(
         UpgradeKind.Compactor => Compactors.Name(Tier),
         UpgradeKind.Rod => Rods.Name(Tier),
         UpgradeKind.FishingArmour => FishingArmour.Name(Enum.Parse<ArmourSlot>(Target), Tier),
+        UpgradeKind.RodPart => RodParts.Name(Target, Tier),
         _ => Talismans.Name(Enum.Parse<TalismanFamily>(Target), Tier),
     };
 
-    /// <summary>True for rods and fishing armour.</summary>
-    public bool IsFishing => Kind is UpgradeKind.Rod or UpgradeKind.FishingArmour;
+    /// <summary>True for rods, rod parts and fishing armour.</summary>
+    public bool IsFishing => Kind is UpgradeKind.Rod or UpgradeKind.FishingArmour or UpgradeKind.RodPart;
 }
 
 /// <summary>Every crafting recipe in the game.</summary>
@@ -362,6 +363,17 @@ public static class Recipes
         Fishing(ArmourSlot.Chestplate, 3, 200_000, 24, Of(FishingItems.Sponge, 48), Of(FishingItems.Catfish, 30), Of(FishingItems.TideGem, 1));
         Fishing(ArmourSlot.Leggings, 3, 200_000, 22, Of(FishingItems.Sponge, 40), Of(FishingItems.Eel, 50), Of(FishingItems.RiverPearl, 2));
         Fishing(ArmourSlot.Boots, 3, 200_000, 20, Of(FishingItems.Sponge, 32), Of(FishingItems.SeaBass, 50), Of(FishingItems.TideGem, 1));
+
+        // ------------------------------------------------ rod parts: made from lake creature drops
+        void Part(string slot, int tier, long coins, int fishingLevel, params Ingredient[] ingredients) =>
+            list.Add(new Recipe(UpgradeKind.RodPart, slot, tier, ingredients, coins, 0, fishingLevel));
+
+        Part(RodParts.Hook, 1, 15_000, 8, Of(LakeCreatures.LurkerHide, 6), Of(LakeCreatures.BarnacleCluster, 4), Of(FishingItems.BrassHook, 2));
+        Part(RodParts.Hook, 2, 150_000, 18, Of(LakeCreatures.GnarledWhisker, 2), Of(LakeCreatures.ReedScale, 12), Of(FishingItems.BrassHook, 4));
+        Part(RodParts.Line, 1, 20_000, 10, Of(LakeCreatures.ReedScale, 8), Of(FishingItems.SpoolOfLine, 2));
+        Part(RodParts.Line, 2, 80_000, 15, Of(LakeCreatures.KelpCord, 16), Of(LakeCreatures.WispEssence, 2), Of(FishingItems.SpoolOfLine, 4));
+        Part(RodParts.Sinker, 1, 30_000, 12, Of(LakeCreatures.WispEssence, 3), Of(FishingItems.Clay, 32));
+        Part(RodParts.Sinker, 2, 250_000, 22, Of(LakeCreatures.DriftmawFang, 1), Of(LakeCreatures.ChargedFin, 6), Of(FishingItems.TideGem, 1));
 
         return list;
     }

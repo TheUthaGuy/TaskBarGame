@@ -344,6 +344,53 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- The Harvest Fair: the contest that's running, and the ribbon stall -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Image DockPanel.Dock="Left" Source="{Binding ContestCropIcon}" Style="{StaticResource PixelIcon}" Width="32" Height="32"
+                                               Margin="0,0,8,0" Visibility="{Binding IsContestRunning, Converter={StaticResource BoolToVisibility}}" />
+                                        <Button DockPanel.Dock="Right" Content="Plant it" Command="{Binding PlantContestCropCommand}" FontSize="12"
+                                                Style="{StaticResource AccentButton}" VerticalAlignment="Center"
+                                                Visibility="{Binding CanPlantContestCrop, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding FairTitle}" Style="{StaticResource H3}" />
+                                            <TextBlock Text="{Binding FairScoreText}" Foreground="{Binding FairMedalBrush}" FontWeight="SemiBold"
+                                                       Visibility="{Binding IsContestRunning, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding FairText}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    <StackPanel Visibility="{Binding IsContestRunning, Converter={StaticResource BoolToVisibility}}">
+                                        <ProgressBar Value="{Binding FairProgress, Mode=OneWay}" Maximum="1" Foreground="{Binding FairMedalBrush}" Margin="0,8,0,4" />
+                                        <TextBlock Text="{Binding FairMarksText}" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding FairMessage}" Foreground="{StaticResource GoldBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding FairMessage, Converter={StaticResource TextToVisibility}}" />
+                                    <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,10" />
+                                    <TextBlock Text="Ribbon stall" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding RibbonsText}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6" />
+                                    <ItemsControl ItemsSource="{Binding RibbonStallRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3">
+                                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding BuyCommand}"
+                                                            IsEnabled="{Binding CanBuy}" MinWidth="110" FontSize="12" VerticalAlignment="Center" />
+                                                    <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <TextBlock>
+                                                            <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                                            <Run Text="{Binding LevelText, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Description, Mode=OneWay}" Style="{StaticResource Muted}" FontSize="12" />
+                                                        <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" FontSize="11"
+                                                                   Visibility="{Binding Status, Converter={StaticResource TextToVisibility}}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
                             <!-- How fast the farm is going: did that upgrade help? -->
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
@@ -488,7 +535,7 @@
                                     <TextBlock Text="{Binding FishingStatsText}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding FishingSourcesText}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                                     <TextBlock Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
-                                               Text="Fishing Speed makes fish bite sooner. Treasure Chance is the chance a catch is treasure: hooks, line, canvas, pearls and gems for crafting. Double Catch brings up two at once." />
+                                               Text="Fishing Speed makes fish bite sooner. Treasure Chance is the chance a catch is treasure: hooks, line, canvas, pearls and gems for crafting. Double Catch brings up two at once. Creature Chance (from Fishing 5) is the chance a lake creature takes the bait instead." />
                                 </StackPanel>
                             </Border>
 
@@ -496,6 +543,11 @@
                             <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap"
                                        Text="Fishing Rod → Angler's → Lakewarden → Stormcatcher → Tidecaller. Each is made from fish and treasure, and needs a Fishing level." />
                             <ItemsControl ItemsSource="{Binding RodRows}" ItemTemplate="{StaticResource UpgradeRowTemplate}" />
+
+                            <TextBlock Text="Rod parts" Style="{StaticResource H3}" Margin="2,12,0,2" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap"
+                                       Text="A hook, a line and a sinker, fitted to whatever rod you hold. They're made from what lake creatures drop." />
+                            <ItemsControl ItemsSource="{Binding RodPartRows}" ItemTemplate="{StaticResource UpgradeRowTemplate}" />
 
                             <TextBlock Text="Fishing armour" Style="{StaticResource H3}" Margin="2,12,0,2" />
                             <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8" TextWrapping="Wrap"
@@ -592,12 +644,37 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- Lake creatures -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CreaturesTitle}" Style="{StaticResource H3}" />
+                                    <TextBlock Text="{Binding CreaturesText}" Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding CreatureRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3" Opacity="{Binding RowOpacity}" ToolTip="{Binding Creature.Description, Mode=OneWay}">
+                                                    <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="32" Height="32" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ChanceText}" Foreground="{StaticResource GoldBrush}"
+                                                               FontSize="12" VerticalAlignment="Center" />
+                                                    <StackPanel Margin="8,0" VerticalAlignment="Center">
+                                                        <TextBlock FontSize="12">
+                                                            <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding RarityBrush, Mode=OneWay}" />
+                                                            <Run Text="{Binding WhereText, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding LootText}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
                             <!-- The catch log -->
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding CatchLogTitle}" Style="{StaticResource H3}" />
-                                    <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8"
-                                               Text="Everything you've ever reeled in. Catch something new to fill a ???." />
+                                    <TextBlock Text="{Binding CatchLogText}" Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8" TextWrapping="Wrap" />
                                     <ItemsControl ItemsSource="{Binding CatchLogRows}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -610,6 +687,8 @@
                                                     <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="32" Height="32" />
                                                     <TextBlock Text="{Binding Name}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding CountText}" Foreground="{StaticResource GoldBrush}" FontSize="10" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="{Binding StarsText}" Foreground="{Binding StarsBrush}" FontSize="10" HorizontalAlignment="Center"
+                                                               Visibility="{Binding StarsText, Converter={StaticResource TextToVisibility}}" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -644,6 +723,36 @@
                             <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8"
                                        Text="Each crop has its own tool: a sickle for wheat, a dicer for pumpkins and so on. Iron, then gold, then blue. The farmer switches to the right one automatically." />
                             <ItemsControl ItemsSource="{Binding UnlockedToolRows}" ItemTemplate="{StaticResource UpgradeRowTemplate}" />
+
+                            <!-- The whetstone: reforging tools for coins -->
+                            <Border Style="{StaticResource Card}" Margin="0,8,0,0"
+                                    Visibility="{Binding ReforgeRows.Count, Converter={StaticResource CountToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="Whetstone" Style="{StaticResource H3}" />
+                                    <TextBlock Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6"
+                                               Text="Pay coins to put a random edge on a tool. The edge works whenever its crop is planted, and you can reforge as often as you like." />
+                                    <ItemsControl ItemsSource="{Binding ReforgeRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3">
+                                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding ReforgeCommand}"
+                                                            IsEnabled="{Binding CanReforge}" MinWidth="150" FontSize="12" VerticalAlignment="Center" />
+                                                    <Image Source="{Binding Icon}" Style="{StaticResource PixelIcon}" Width="32" Height="32" />
+                                                    <StackPanel Margin="8,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding EdgeText}" Foreground="{Binding EdgeBrush}" FontSize="12" />
+                                                        <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" FontSize="11"
+                                                                   Visibility="{Binding Status, Converter={StaticResource TextToVisibility}}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding ReforgeMessage}" Foreground="{StaticResource GoldBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding ReforgeMessage, Converter={StaticResource TextToVisibility}}" />
+                                    <TextBlock Text="{Binding ReforgeOddsText}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
 
                             <TextBlock Text="Armour" Style="{StaticResource H3}" Margin="2,12,0,2" />
                             <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,8"

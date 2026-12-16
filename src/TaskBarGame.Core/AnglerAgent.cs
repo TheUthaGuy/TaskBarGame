@@ -11,6 +11,9 @@ public enum AnglerPhase
     /// <summary>A "!" over the bobber: something's biting.</summary>
     Biting,
 
+    /// <summary>A lake creature is on the line: the farmer fights it before reeling in its loot.</summary>
+    Fighting,
+
     /// <summary>Reeling in: the catch flies back to the pontoon.</summary>
     Reeling,
 
@@ -58,15 +61,19 @@ public sealed class AnglerAgent
         AnglerPhase.Casting => Math.Clamp(PhaseTime / CastDuration, 0, 1),
         AnglerPhase.Waiting => _waitFor > 0 ? Math.Clamp(PhaseTime / _waitFor, 0, 1) : 1,
         AnglerPhase.Biting => Math.Clamp(PhaseTime / BiteDuration, 0, 1),
+        AnglerPhase.Fighting => Math.Clamp(PhaseTime / LakeCreatures.FightSeconds, 0, 1),
         AnglerPhase.Reeling => Math.Clamp(PhaseTime / ReelDuration, 0, 1),
         _ => Math.Clamp(PhaseTime / RestDuration, 0, 1),
     };
 
     /// <summary>True while the line is out (from the end of the cast until the catch leaves the water).</summary>
-    public bool LineOut => Phase is AnglerPhase.Waiting or AnglerPhase.Biting;
+    public bool LineOut => Phase is AnglerPhase.Waiting or AnglerPhase.Biting or AnglerPhase.Fighting;
 
-    /// <summary>Raised when the farmer reels something in.</summary>
+    /// <summary>Raised when the farmer reels something in (a creature's loot once the fight is won).</summary>
     public event Action<CatchResult>? Caught;
+
+    /// <summary>Raised when a lake creature takes the bait and the fight starts.</summary>
+    public event Action<CatchResult>? CreatureSurfaced;
 
     /// <summary>Starts over with a fresh cast (after travelling to a lake).</summary>
     public void Reset()
@@ -90,7 +97,8 @@ public sealed class AnglerAgent
         {
             case AnglerPhase.Resting when PhaseTime >= RestDuration:
                 double far = Math.Max(NearestCast + 1, engine.FieldLength - 1.5);
-                BobberAt = NearestCast + _rng.NextDouble() * (far - NearestCast);
+                // Into the hotspot when there is one, otherwise anywhere.
+                BobberAt = engine.HotspotAt ?? NearestCast + _rng.NextDouble() * (far - NearestCast);
                 Enter(AnglerPhase.Casting);
                 break;
 
@@ -106,6 +114,18 @@ public sealed class AnglerAgent
 
             case AnglerPhase.Biting when PhaseTime >= BiteDuration:
                 LastCatch = engine.Catch();
+                if (LastCatch?.Creature is not null)
+                {
+                    // Something big: fight it first. Its loot comes in once it's landed.
+                    Enter(AnglerPhase.Fighting);
+                    CreatureSurfaced?.Invoke(LastCatch);
+                    break;
+                }
+                Enter(AnglerPhase.Reeling);
+                if (LastCatch is not null) Caught?.Invoke(LastCatch);
+                break;
+
+            case AnglerPhase.Fighting when PhaseTime >= LakeCreatures.FightSeconds:
                 Enter(AnglerPhase.Reeling);
                 if (LastCatch is not null) Caught?.Invoke(LastCatch);
                 break;

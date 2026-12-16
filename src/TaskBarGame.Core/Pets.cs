@@ -240,7 +240,8 @@ public static class Pets
     {
         double s = Strength(level);
         var max = pet.MaxFishing;
-        return new FishingBonus((int)Math.Round(max.Speed * s), Math.Round(max.Treasure * s, 2), Math.Round(max.DoubleCatch * s, 1));
+        return new FishingBonus((int)Math.Round(max.Speed * s), Math.Round(max.Treasure * s, 2), Math.Round(max.DoubleCatch * s, 1),
+            Math.Round(max.Creature * s, 2));
     }
 
     /// <summary>What a pet gives at a level, in words.</summary>

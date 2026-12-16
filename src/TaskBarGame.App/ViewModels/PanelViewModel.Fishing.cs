@@ -30,11 +30,21 @@ public sealed partial class PanelViewModel
     public IReadOnlyList<PlaceRow> PlaceRows { get; private set; } = Array.Empty<PlaceRow>();
     public IReadOnlyList<UpgradeRow> RodRows { get; private set; } = Array.Empty<UpgradeRow>();
     public IReadOnlyList<UpgradeRow> FishingArmourRows { get; private set; } = Array.Empty<UpgradeRow>();
+    public IReadOnlyList<UpgradeRow> RodPartRows { get; private set; } = Array.Empty<UpgradeRow>();
     public IReadOnlyList<BaitRow> BaitRows { get; private set; } = Array.Empty<BaitRow>();
     public IReadOnlyList<TradeRow> BaitTableRows { get; private set; } = Array.Empty<TradeRow>();
     public IReadOnlyList<TradeRow> JunkShopRows { get; private set; } = Array.Empty<TradeRow>();
     public IReadOnlyList<BiteRow> BitingRows { get; private set; } = Array.Empty<BiteRow>();
     public IReadOnlyList<CatchLogRow> CatchLogRows { get; private set; } = Array.Empty<CatchLogRow>();
+    public IReadOnlyList<CreatureRow> CreatureRows { get; private set; } = Array.Empty<CreatureRow>();
+
+    private string _creaturesTitle = "";
+    private string _creaturesText = "";
+    public string CreaturesTitle { get => _creaturesTitle; private set => Set(ref _creaturesTitle, value); }
+
+    private string _catchLogText = "";
+    public string CatchLogText { get => _catchLogText; private set => Set(ref _catchLogText, value); }
+    public string CreaturesText { get => _creaturesText; private set => Set(ref _creaturesText, value); }
     public IReadOnlyList<FishCollectionRow> FishCollectionRows { get; private set; } = Array.Empty<FishCollectionRow>();
     public IReadOnlyList<FishingSettingRow> FishingSettings { get; private set; } = Array.Empty<FishingSettingRow>();
     public ICommand AutoSellJunkCommand { get; private set; } = null!;
@@ -86,6 +96,7 @@ public sealed partial class PanelViewModel
             .ToList();
         RodRows = new[] { new UpgradeRow(_host, UpgradeKind.Rod, Rods.Target) };
         FishingArmourRows = Armour.Slots.Select(s => new UpgradeRow(_host, UpgradeKind.FishingArmour, s.ToString())).ToList();
+        RodPartRows = RodParts.Slots.Select(s => new UpgradeRow(_host, UpgradeKind.RodPart, s)).ToList();
         BaitRows = new[] { new BaitRow(_host, null, Done) }
             .Concat(Baits.All.Select(b => new BaitRow(_host, b, Done)))
             .ToList();
@@ -133,7 +144,8 @@ public sealed partial class PanelViewModel
             var unlocks = Places.Lakes.SelectMany(l => l.Catches).Where(c => c.FishingLevel == level + 1)
                 .Select(c => c.Item.Name).Distinct().ToList();
             unlocks.AddRange(Recipes.All.Where(r => r.IsFishing && r.FishingLevel == level + 1).Select(r => $"the {r.ResultName}"));
-            unlocks.AddRange(Trades.From(TradeSource.BaitTable).Where(t => t.FishingLevel == level + 1).Select(t => t.Result!.Name));
+            unlocks.AddRange(Trades.From(TradeSource.BaitTable).Where(t => t.FishingLevel == level + 1).Select(t => t.Result!.Name).Distinct());
+            unlocks.AddRange(LakeCreatures.All.Where(c => c.FishingLevel == level + 1).Select(c => $"the {c.Name} (lake creature)"));
             double doubleCatch = FishingSkill.Bonus(level + 1).DoubleCatch - FishingSkill.Bonus(level).DoubleCatch;
             FishingNextText = $"Level {level + 1}: +{FishingSkill.SpeedPerLevel} Fishing Speed, "
                               + (doubleCatch > 0 ? $"+{doubleCatch:0.##}% Double Catch, " : "")
@@ -151,7 +163,8 @@ public sealed partial class PanelViewModel
 
         // ---- stats
         var stats = Engine.FishingStats;
-        FishingStatsText = $"Fishing Speed {stats.Speed} · Treasure Chance {Engine.TreasureChance:0.##}% · Double Catch {Engine.DoubleCatchChance:0.##}%\n"
+        FishingStatsText = $"Fishing Speed {stats.Speed} · Treasure Chance {Engine.TreasureChance:0.##}% · Double Catch {Engine.DoubleCatchChance:0.##}%"
+                           + (level >= LakeCreatures.FishingLevel ? $" · Creature Chance {Engine.CreatureChance:0.##}%" : "") + "\n"
                            + $"A bite every {Format.Number(Engine.AverageWaitSeconds, 1)}s on average · "
                            + $"≈ {Format.Number((long)Engine.CatchesPerHour)} catches an hour";
         FishingSourcesText = string.Join("\n", Engine.FishingSources().Select(s => $"{s.Source}: {s.Bonus.Describe()}"));
@@ -175,7 +188,7 @@ public sealed partial class PanelViewModel
         }
 
         // ---- equipment, bait and trades
-        foreach (var row in RodRows.Concat(FishingArmourRows)) row.Update();
+        foreach (var row in RodRows.Concat(RodPartRows).Concat(FishingArmourRows)) row.Update();
         ReadyFishingUpgrades = Engine.ReadyRecipes().Count(r => r.IsFishing) + Engine.ReadyJunkTrades().Count();
         foreach (var row in BaitRows) row.Update();
         foreach (var row in BaitTableRows.Concat(JunkShopRows)) row.Update();
@@ -204,8 +217,30 @@ public sealed partial class PanelViewModel
         foreach (var row in FishingSettings) row.Update();
         HasCaughtAnything = Engine.State.Fishing.Catches > 0;
 
+        // ---- lake creatures on the lake shown (and the ones that rise on any lake)
+        var creatureLake = shown;
+        if (CreatureRows.FirstOrDefault()?.Lake != creatureLake)
+        {
+            CreatureRows = LakeCreatures.In(creatureLake).Select(c => new CreatureRow(_host, creatureLake, c)).ToList();
+            Raise(nameof(CreatureRows));
+        }
+        foreach (var row in CreatureRows) row.Update();
+        int landedKinds = LakeCreatures.All.Count(c => Engine.TimesLanded(c) > 0);
+        CreaturesTitle = $"Lake creatures: {landedKinds} of {LakeCreatures.All.Count} landed";
+        CreaturesText = level < LakeCreatures.FishingLevel
+            ? $"From Fishing Level {LakeCreatures.FishingLevel}, something big sometimes takes the bait instead of a fish. The farmer fights it on the line and lands its loot."
+            : $"{Engine.CreatureChanceAt(creatureLake):0.##}% of catches at {creatureLake.Name} are a lake creature right now. "
+              + "The farmer fights it for a few seconds and lands lots of Fishing XP and its loot. Better rods, Rumble Bait, fog and storms bring up more.";
+
         int caught = CatchLogRows.Count(r => Engine.TimesCaught(r.Item) > 0);
         CatchLogTitle = $"Catch log: {caught} of {CatchLogRows.Count} found";
+        string Grade(CatchQuality q) => $"{CatchQualities.Stars(q)} {q} ({Engine.QualityChance(q):0.##}%)";
+        int trophies = Engine.State.Fishing.Trophies.Count(t => t.Value >= CatchQuality.Prize);
+        CatchLogText = "Everything you've ever reeled in. Catch something new to fill a ???.\n"
+                       + $"Some fish come up bigger: {string.Join(", ", CatchQualities.Grades.Select(Grade))} at your level. "
+                       + "They give more Fishing XP and a collector pays a bonus. The best of each fish goes on your trophy wall: "
+                       + $"+{CatchQualities.TrophySpeed(CatchQuality.Prize)} Fishing Speed for a Prize, +{CatchQualities.TrophySpeed(CatchQuality.Record)} for a Record"
+                       + (trophies > 0 ? $" (now {trophies} trophies, +{Engine.TrophySpeed} Fishing Speed)." : ".");
         foreach (var row in CatchLogRows) row.Update();
     }
 }
@@ -416,7 +451,7 @@ public sealed class BiteRow : ObservableObject
         string price = $"{Format.Number((long)engine.MarketPrice(Item))} coins";
         if (_treasure is not null)
         {
-            double percent = engine.TreasureChances().First(t => t.Entry == _treasure).Percent;
+            double percent = engine.TreasureChances(Lake).First(t => t.Entry == _treasure).Percent;
             ChanceText = $"{Chance(percent)} · {price}";
             RowOpacity = 1;
             return;
@@ -439,6 +474,11 @@ public sealed class CatchLogRow : ObservableObject
     private ImageSource? _icon;
     private string _name = "";
     private string _countText = "";
+    private string _starsText = "";
+    private Brush _starsBrush = Brushes.Transparent;
+
+    private static readonly Brush[] GradeBrushes = Enum.GetValues<CatchQuality>()
+        .Select(q => Format.Brush(CatchQualities.ColorHex(q))).ToArray();
 
     public CatchLogRow(GameHost host, ItemDef item)
     {
@@ -451,8 +491,15 @@ public sealed class CatchLogRow : ObservableObject
     public string Name { get => _name; private set => Set(ref _name, value); }
     public string CountText { get => _countText; private set => Set(ref _countText, value); }
 
+    /// <summary>The best grade caught of this fish, as stars ("" if none better than Normal).</summary>
+    public string StarsText { get => _starsText; private set => Set(ref _starsText, value); }
+    public Brush StarsBrush { get => _starsBrush; private set => Set(ref _starsBrush, value); }
+
     public void Update()
     {
+        var best = _host.Engine.BestQuality(Item);
+        StarsText = CatchQualities.Stars(best);
+        StarsBrush = GradeBrushes[(int)best];
         long caught = _host.Engine.TimesCaught(Item);
         Icon = caught > 0 ? _host.Sprites.ItemIcon(Item) : _host.Sprites.UnknownIcon(Item.Fishing!);
         Name = caught > 0 ? Item.Name : "???";
@@ -567,5 +614,55 @@ public sealed class FishingSettingRow : ObservableObject
         long kept = engine.KeptForUpgrades(Item);
         KeptText = engine.IsLocked(Item) ? "Locked: never sold"
             : kept > 0 ? $"Keeps {Format.Number(kept)} for your next upgrades" : "";
+    }
+}
+
+/// <summary>One lake creature: where and when it rises, its chance now, its loot and how many you've landed.</summary>
+public sealed class CreatureRow : ObservableObject
+{
+    private readonly GameHost _host;
+    private ImageSource? _icon;
+    private string _name = "";
+    private string _whereText = "";
+    private string _chanceText = "";
+    private string _lootText = "";
+    private double _rowOpacity = 1;
+
+    public CreatureRow(GameHost host, LakeDef lake, LakeCreatureDef creature)
+    {
+        _host = host;
+        Lake = lake;
+        Creature = creature;
+        RarityBrush = Format.Brush(Rarities.ColorHex(creature.Rarity));
+    }
+
+    public LakeDef Lake { get; }
+    public LakeCreatureDef Creature { get; }
+    public Brush RarityBrush { get; }
+    public ImageSource? Icon { get => _icon; private set => Set(ref _icon, value); }
+    public string Name { get => _name; private set => Set(ref _name, value); }
+    public string WhereText { get => _whereText; private set => Set(ref _whereText, value); }
+    public string ChanceText { get => _chanceText; private set => Set(ref _chanceText, value); }
+    public string LootText { get => _lootText; private set => Set(ref _lootText, value); }
+    public double RowOpacity { get => _rowOpacity; private set => Set(ref _rowOpacity, value); }
+
+    public void Update()
+    {
+        var engine = _host.Engine;
+        long landed = engine.TimesLanded(Creature);
+        Icon = _host.Sprites.CreatureIcon(Creature, found: landed > 0);
+        Name = landed > 0 ? Creature.Name : "???";
+        string rarity = Rarities.Name(Creature.Rarity);
+        WhereText = Creature.Weather is { } weather
+            ? $"{rarity} · any lake, only in {Weathers.Get(weather).Name.ToLowerInvariant()}"
+            : $"{rarity} · {Creature.Where}";
+        var chance = engine.CreatureChances(Lake).First(c => c.Creature == Creature);
+        ChanceText = chance.Unlocked ? (chance.Percent >= 1 ? $"{chance.Percent:0.#}%" : $"{chance.Percent:0.##}%")
+            : Creature.FishingLevel > engine.FishingLevel ? $"Fishing Level {Creature.FishingLevel}"
+            : "Not in this weather";
+        string loot = $"{(Creature.LootMin == Creature.LootMax ? $"{Creature.LootMin}" : $"{Creature.LootMin}-{Creature.LootMax}")} {Creature.Loot.Name}";
+        if (Creature.RareLoot is { } rare) loot += $", and 1 time in {Creature.RareOneIn} a {rare.Name}";
+        LootText = $"+{Format.Number((long)Creature.Xp)} Fishing XP · {loot}" + (landed > 0 ? $" · landed {Format.Number(landed)}" : "");
+        RowOpacity = chance.Unlocked ? 1 : 0.5;
     }
 }

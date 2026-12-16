@@ -21,7 +21,8 @@ public sealed partial class GameEngine
             .Concat(Talismans.Families.Select(f => (UpgradeKind.Talisman, f.ToString())))
             .Append((UpgradeKind.Compactor, Compactors.Target))
             .Append((UpgradeKind.Rod, Rods.Target))
-            .Concat(Armour.Slots.Select(s => (UpgradeKind.FishingArmour, s.ToString())));
+            .Concat(Armour.Slots.Select(s => (UpgradeKind.FishingArmour, s.ToString())))
+            .Concat(RodParts.Slots.Select(s => (UpgradeKind.RodPart, s)));
 
     /// <summary>
     /// The next upgrade of everything you could craft right now if you had the ingredients and coins
@@ -54,6 +55,7 @@ public sealed partial class GameEngine
         hash.Add(FishingLevel);
         hash.Add(State.Compactor);
         hash.Add(State.Fishing.Rod);
+        foreach (var slot in RodParts.Slots) hash.Add(GetRodPartTier(slot) + 100);
         foreach (var (slot, tier) in State.Fishing.Armour)
         {
             hash.Add(slot);

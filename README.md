@@ -72,8 +72,8 @@ back, a popup tells you what they did.
 ### Stats
 
 - **Harvest Fortune:** every 100 Fortune is one extra set of drops per crop broken (150 = 2.5x drops).
-  It comes from your Farming level, that crop's collection, its tool (and the tool's counter), armour and
-  the Clover talisman.
+  It comes from your Farming level, that crop's collection, its tool (and the tool's counter), armour,
+  the Clover talisman and Prize-Winning Soil from the Harvest Fair.
 - **Farming Speed:** how fast the farmer walks the row, so how many crops they break a minute
   (Swiftstep talisman, armour set bonuses, Farming levels from 30).
 - **Farming XP:** bonus Farming XP from every crop (Scholar's talisman, Verdant set bonus).
@@ -135,6 +135,19 @@ planted, swinging it down onto each crop.
 
 Every 1,000 crops a tool breaks adds +1 Fortune for that crop (up to +30).
 
+**Whetstone:** once you own a tool, you can pay coins to **reforge** it with a random edge, as often as
+you like. The edge works whenever its crop is planted. Reinforced tools get 1.5x the bonus and Masterwork
+tools 2x; a reforge costs 5,000 coins on a Basic tool, 50,000 on a Reinforced one and 500,000 on a
+Masterwork one.
+
+| Edge | Rarity | Chance | On a Basic tool |
+|---|---|---|---|
+| Sharp | Common | 40% | +8 Harvest Fortune |
+| Steady | Common | 30% | +4% Farming XP |
+| Brisk | Uncommon | 15% | +4% Farming Speed |
+| Lucky | Rare | 10% | +15 Harvest Fortune |
+| Blessed | Legendary | 5% | +20 Harvest Fortune, +4% Farming Speed |
+
 **Armour:** four pieces, each upgraded Straw → Harvester → Verdant. Wearing a full set gives a bonus.
 
 | Set | Fortune per piece | Full set bonus | Made from |
@@ -193,8 +206,8 @@ when a storm or a rainbow is on its way.
 | Clear skies | about 45% | Nothing special |
 | Rain | about 28% | +20 Harvest Fortune, +15 Fishing Speed, pests 2x as often |
 | Windy | about 13% | +10% Farming Speed, +1% Treasure Chance |
-| Fog | about 9% | +15% Farming XP, +5 Fishing Speed, the **Ghostfish** and **Lanternfish** bite |
-| Thunderstorm | about 4% | +40 Harvest Fortune, +3% Treasure Chance, pests 3x as often, the **Storm Eel** bites |
+| Fog | about 9% | +15% Farming XP, +5 Fishing Speed, +2% Creature Chance, the **Ghostfish**, **Lanternfish** and **Mistwisp** bite |
+| Thunderstorm | about 4% | +40 Harvest Fortune, +3% Treasure Chance, +3% Creature Chance, pests 3x as often, the **Storm Eel** and **Thunderjaw** bite |
 | Rainbow | about 1% (5 minutes, every 7 hours or so) | Rare finds and pets 3x as likely, +25 Harvest Fortune, the **Rainbow Trout** bites |
 
 **Pets** are rare drops. Farming pets drop from breaking crops (some only from certain crops), fishing pets
@@ -274,6 +287,29 @@ or **fertiliser**: 3 Compost for +30 Harvest Fortune for 20 minutes.
   <img src="docs/screenshots/panel-garden-bottom.png" width="48%" alt="The Composter: compost made from spare crops, fertiliser and upgrades">
 </p>
 
+### Harvest Fair
+
+From **Garden Level 4**, the Harvest Fair holds a **contest** every hour you play: for 20 minutes, every
+one of a chosen crop you harvest counts. Reach the **Bronze**, **Silver** or **Gold** mark for a medal and
+**Fair Ribbons** (1, 2 or 4). The marks are set from how fast you could farm that crop when the contest
+starts (30%, 60% and 85% of what the farmer would harvest in the whole contest), so Gold means planting
+it straight away and keeping the farmer at it; breaking crops by hand helps.
+
+A pop-up announces each contest with a button to plant its crop, the crop's picture sits next to the
+weather on the strip while it runs (its underline turns bronze, silver and gold as you go), and the
+**Farming** tab shows the score, the marks and the time left. The fair waits while the game is closed.
+
+Ribbons are spent at the **ribbon stall** (Farming tab):
+
+| Item | What it does | Ribbons |
+|---|---|---|
+| Prize-Winning Soil | +3 Harvest Fortune for every crop, for good (10 levels) | 2 × the level |
+| Garden Tokens | 3 Garden Tokens for the Visitor Shop | 1 |
+
+Winning 10 Gold medals unlocks the **Showground Red** outfit in the Wardrobe.
+
+![A Wheat contest starting: the pop-up gives the medal marks, and the wheat badge sits next to the weather](docs/screenshots/strip-fair.png)
+
 ### Fishing
 
 Click the rod button next to your coins on the strip (or use the **Fishing** tab) to send the farmer
@@ -299,16 +335,25 @@ some unlock new fish. Your stats:
   Hooks and Spools of Line, or a rarer "Great catch!" River Pearl or Tide Gem. Treasure is what rods and
   fishing armour are made from.
 - **Double Catch**: the chance a catch comes up two at a time.
+- **Creature Chance** (3% from Fishing 5): the chance a **lake creature** takes the bait instead (see below).
 
 **Rods** (crafted in the Fishing tab from fish and treasure; everyone starts with a Fishing Rod):
 
-| Rod | Rarity | Fishing level | Fishing Speed | Treasure Chance |
-|---|---|---|---|---|
-| Fishing Rod | Common | – | +5 | – |
-| Angler's Rod | Uncommon | 10 | +35 | +0.5% |
-| Lakewarden Rod | Rare | 15 | +50 | +1% |
-| Stormcatcher Rod | Epic | 20 | +65 | +1.5% |
-| Tidecaller Rod | Legendary | 24 | +80 | +2.5% |
+| Rod | Rarity | Fishing level | Fishing Speed | Treasure Chance | Creature Chance |
+|---|---|---|---|---|---|
+| Fishing Rod | Common | – | +5 | – | – |
+| Angler's Rod | Uncommon | 10 | +35 | +0.5% | +1% |
+| Lakewarden Rod | Rare | 15 | +50 | +1% | +2% |
+| Stormcatcher Rod | Epic | 20 | +65 | +1.5% | +3% |
+| Tidecaller Rod | Legendary | 24 | +80 | +2.5% | +4% |
+
+**Rod parts** (Fishing tab) fit whatever rod you hold, and are made from lake creature drops:
+
+| Part | Tier 1 | Tier 2 |
+|---|---|---|
+| Hook | Barbed Hook (Fishing 8): +1% Creature Chance | Gnarlhook (18): +2% Creature Chance, +0.5% Treasure Chance |
+| Line | Reed-Braid Line (10): +10 Fishing Speed | Kelp-Woven Line (15): +20 Fishing Speed, +3% Double Catch |
+| Sinker | Wisp Sinker (12): +1.5% Treasure Chance | Storm Sinker (22): +3% Treasure Chance, +1% Creature Chance |
 
 **Fishing armour** is worn while fishing (your farming armour is worn at the field): **Oilskin** (Fishing
 5), **Mariner** (12) and **Deepwater** (its hat at 18, boots at 20, waders at 22 and coat at 24), with Fishing Speed and Treasure Chance on every piece and a
@@ -322,6 +367,57 @@ set bonus for all four.
 | Glimmer Bait | +3% Treasure Chance | 2 Carp + 1 Ink Sac → 25 (Fishing 5) |
 | Twin Bait | +20% Double Catch | 2 Pike + 2 Clay → 25 (Fishing 8) |
 | Glowworm Bait | +50 Fishing Speed | 3 Perch + 2 Lily Pads → 25 (Fishing 16) |
+| Rumble Bait | +5% Creature Chance | 1 Lurker Hide + 2 Lily Pads → 20 (Fishing 6), or 1 Barnacle Cluster + 2 Ink Sacs → 20 (Fishing 8) |
+
+#### Lake creatures
+
+From **Fishing 5**, something big sometimes takes the bait instead of a fish. It rises out of the water
+at the bobber with its name over it and a health bar, the farmer fights it on the line for a few
+seconds, and then lands its loot: a lot of Fishing XP and a creature drop (the rarest ones sometimes
+have a great treasure with them). The Fishing tab lists every creature of the lake you're on, its chance
+right now and how many you've landed; ones you haven't landed yet are a dark outline. They're landed
+while the game is closed too.
+
+| Creature | Rarity | Where | Fishing level | Fishing XP | Drops |
+|---|---|---|---|---|---|
+| Bog Lurker | Common | Willow Lake | 5 | 150 | 1-2 Lurker Hide |
+| Reed Serpent | Uncommon | Willow Lake | 10 | 300 | 1-2 Reed Scale |
+| Old Gnarlwhisker | Epic | Willow Lake | 18 | 1,400 | Gnarled Whisker, and a River Pearl 1 time in 4 |
+| Barnacle Brute | Common | Driftwood Cove | 8 | 200 | 1-2 Barnacle Cluster |
+| Kelpback | Uncommon | Driftwood Cove | 13 | 450 | 1-3 Kelp Cord |
+| Driftmaw | Legendary | Driftwood Cove | 22 | 3,500 | Driftmaw Fang, and a Tide Gem 1 time in 3 |
+| Mistwisp | Rare | Any lake, in fog | 10 | 500 | 1-2 Wisp Essence |
+| Thunderjaw | Epic | Any lake, in a thunderstorm | 12 | 900 | 1-2 Charged Fin, and a Tide Gem 1 time in 12 |
+
+Creature Chance comes from your Fishing level (3% from level 5), better rods, rod parts, Rumble Bait,
+hotspots, fog (+2%) and thunderstorms (+3%). Together with prize fish, rod parts and hotspots, creatures
+speed up Fishing levels: level 50 now takes about 34 hours of fishing at Willow Lake instead of about
+48, in line with Farming 50 (see [`docs/balance/lake-creatures.md`](docs/balance/lake-creatures.md)).
+
+![A Reed Serpent on the line at Willow Lake, with its health bar half gone](docs/screenshots/strip-lake-creature.png)
+
+#### Hotspots
+
+Every 4 to 8 minutes of fishing (while the game is open), a patch of the lake starts to shimmer for 3
+minutes. The farmer casts into it, and catches there get **+25 Fishing Speed, +1% Treasure Chance and +2%
+Creature Chance**.
+
+![A hotspot on Willow Lake with the bobber in it](docs/screenshots/strip-lake-hotspot.png)
+
+#### Prize fish and the trophy wall
+
+Some fish come up bigger than usual. A **Fine ★**, **Prize ★★** or **Record ★★★** fish gives more
+Fishing XP, and a collector pays a coin bonus on top of the fish itself. Higher Fishing levels find
+them more often (twice as often at level 50). The best grade of each fish is shown with its stars in the
+catch log, and goes on your **trophy wall**, which gives Fishing Speed for good.
+
+| Grade | Chance per fish (level 0 → 50) | Fishing XP | Collector's bonus | Trophy wall |
+|---|---|---|---|---|
+| Fine ★ | 8% → 16% | 1.25x | 2x the fish's Market price | – |
+| Prize ★★ | 1.5% → 3% | 2x | 5x | +1 Fishing Speed |
+| Record ★★★ | 0.2% → 0.4% | 5x | 15x | +3 Fishing Speed |
+
+Only the best grade of each fish counts on the wall, so a Record Golden Carp is worth chasing.
 
 **Rusty Rowan** runs a junk shop at Driftwood Cove (he stands on the jetty at the end of the cove). Once
 you've bought the boat trip, he trades the junk you fish up there for bait, treasure (canvas, hooks, line,
@@ -396,7 +492,7 @@ Milestones unlock hats and outfits for your farmer. They're just for looks: pick
 | Bandana | Breaking 10,000 crops | Meadow Green | Breaking 1,000 crops by hand |
 | Top Hat | Earning 1,000,000 coins from selling | Twilight Purple | Garden Level 10 |
 | Flower Crown | Maxing out any collection | Golden Harvest | Wearing a full Verdant armour set |
-| Golden Crown | Farming Level 50 | | |
+| Golden Crown | Farming Level 50 | Showground Red | Winning 10 Gold medals at the Harvest Fair |
 
 <img src="docs/screenshots/panel-wardrobe.png" width="48%" alt="The Wardrobe tab: the farmer in a cap, with hats and outfits to unlock">
 

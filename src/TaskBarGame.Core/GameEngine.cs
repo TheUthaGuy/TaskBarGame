@@ -40,6 +40,9 @@ public sealed class OfflineReport
     public long FishCaught { get; set; }
     public double FishingXp { get; set; }
     public long Treasures { get; set; }
+
+    /// <summary>Lake creatures landed while away.</summary>
+    public long CreaturesLanded { get; set; }
     public int FishingLevelBefore { get; set; }
     public int FishingLevelAfter { get; set; }
 
@@ -185,7 +188,8 @@ public sealed partial class GameEngine
     /// Equipment, your Farming level's speed, the garden (Composter upgrades and running boosts), rare
     /// finds, the weather and your farming pet.
     /// </summary>
-    public StatBonus TotalBonus => EquipmentBonus + new StatBonus(Speed: FarmingSkill.Speed(FarmingLevel)) + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune);
+    public StatBonus TotalBonus => EquipmentBonus + new StatBonus(Speed: FarmingSkill.Speed(FarmingLevel)) + GardenBonus + RareFindsBonus + Weather.Farming + PetFarmingBonus + new StatBonus(Fortune: PestFortune)
+        + new StatBonus(Speed: EdgeBonus(FieldCrop).Speed, Xp: EdgeBonus(FieldCrop).Xp);
 
     public int SpeedPercent => TotalBonus.Speed;
     public int SellPercent => TotalBonus.Sell;
@@ -210,12 +214,14 @@ public sealed partial class GameEngine
             new($"{crop.Name} collection", GetCollectionTier(crop) * CollectionTiers.FortunePerTier),
             new(Tools.Name(crop, tool.Tier), Tools.Fortune(tool.Tier)),
             new($"{Tools.ToolName(crop)} counter ({tool.Breaks:N0} broken)", Tools.CounterFortune(tool.Breaks)),
+            new($"{ToolEdgeOf(crop)?.Name} edge (reforged)", EdgeBonus(crop).Fortune),
         };
         foreach (var slot in Armour.Slots)
             sources.Add(new StatSource(Armour.Name(slot, GetArmourTier(slot)), Armour.Fortune(GetArmourTier(slot))));
         sources.Add(new StatSource($"{Armour.SetName(FullSetTier)} set bonus", Armour.SetBonus(FullSetTier).Fortune));
         sources.Add(new StatSource(Talismans.Name(TalismanFamily.Clover, GetTalismanTier(TalismanFamily.Clover)),
             Talismans.Bonus(TalismanFamily.Clover, GetTalismanTier(TalismanFamily.Clover)).Fortune));
+        sources.Add(new StatSource($"{HarvestFair.RibbonSoil.Name} {StallLevel(HarvestFair.RibbonSoil)} (Harvest Fair)", FairFortune));
         foreach (var upgrade in Garden.Upgrades.Where(u => u.PerLevel.Fortune != 0 && UpgradeLevel(u) > 0))
             sources.Add(new StatSource($"{upgrade.Name} {UpgradeLevel(upgrade)} (Composter)", upgrade.PerLevel.Fortune * UpgradeLevel(upgrade)));
         foreach (var (boost, left) in ActiveBoosts.Where(b => b.Boost.Bonus.Fortune != 0))
@@ -247,6 +253,8 @@ public sealed partial class GameEngine
         BoostTick(seconds);
         WeatherTick(seconds);
         PestTick(seconds);
+        FairTick(seconds);
+        HotspotTick(seconds);
     }
 
     private void GrowCrops(double seconds)
@@ -403,6 +411,7 @@ public sealed partial class GameEngine
         UpgradeKind.Compactor => State.Compactor,
         UpgradeKind.Rod => State.Fishing.Rod,
         UpgradeKind.FishingArmour => GetFishingArmourTier(Enum.Parse<ArmourSlot>(target)),
+        UpgradeKind.RodPart => GetRodPartTier(target),
         _ => GetTalismanTier(Enum.Parse<TalismanFamily>(target)),
     };
 
@@ -477,6 +486,9 @@ public sealed partial class GameEngine
                 break;
             case UpgradeKind.FishingArmour:
                 State.Fishing.Armour[Enum.Parse<ArmourSlot>(recipe.Target)] = recipe.Tier;
+                break;
+            case UpgradeKind.RodPart:
+                State.Fishing.Parts[recipe.Target] = recipe.Tier;
                 break;
         }
         State.Stats.ItemsCrafted++;
@@ -640,6 +652,7 @@ public sealed partial class GameEngine
         // Into the inventory, then auto-sell (what isn't locked or kept for upgrades), then the Compactor.
         var raw = Items.Raw(crop);
         AddItem(raw, drops);
+        CountForContest(crop, drops);
         long autoSellCoins = 0;
         if (IsAutoSelling(crop))
         {

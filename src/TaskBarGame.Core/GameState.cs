@@ -49,6 +49,9 @@ public sealed class GameState
     /// <summary>The weather now and the forecast.</summary>
     public WeatherState Weather { get; set; } = new();
 
+    /// <summary>The Harvest Fair: contests, medals and ribbons.</summary>
+    public FairState Fair { get; set; } = new();
+
     /// <summary>Pets you've found and the ones that are out.</summary>
     public PetsState Pets { get; set; } = new();
 
@@ -124,6 +127,7 @@ public sealed class GameState
             }
             tool.Tier = Math.Clamp(tool.Tier, 0, Core.Tools.MaxTier);
             tool.Breaks = Math.Max(0, tool.Breaks);
+            if (Reforging.Find(tool.Edge) is null) tool.Edge = null;
         }
         foreach (var slot in Armour.Keys.ToList())
             Armour[slot] = Math.Clamp(Armour[slot], 0, Core.Armour.MaxTier);
@@ -136,6 +140,8 @@ public sealed class GameState
         Garden.Normalize();
         Fishing.Normalize();
         Weather.Normalize();
+        Fair ??= new();
+        Fair.Normalize();
         Pets.Normalize();
         Settings.Normalize();
 
@@ -192,6 +198,9 @@ public sealed class ToolState
 
     /// <summary>Crops broken with this hoe (any tier). Adds Harvest Fortune over time.</summary>
     public long Breaks { get; set; }
+
+    /// <summary>The edge it's been reforged with (see <see cref="Reforging"/>), or null.</summary>
+    public string? Edge { get; set; }
 }
 
 public enum StripMode
@@ -351,6 +360,9 @@ public sealed class FishingState
     /// <summary>1-5: Fishing Rod, Angler's, Lakewarden, Stormcatcher, Tidecaller.</summary>
     public int Rod { get; set; } = 1;
 
+    /// <summary>Rod part tiers: "Hook", "Line" and "Sinker" (missing = none).</summary>
+    public Dictionary<string, int> Parts { get; set; } = new();
+
     /// <summary>Fishing armour tier worn in each slot (0 = nothing).</summary>
     public Dictionary<ArmourSlot, int> Armour { get; set; } = new();
 
@@ -366,12 +378,41 @@ public sealed class FishingState
     /// <summary>Cosmetics bought from Rusty Rowan.</summary>
     public HashSet<string> OwnedCosmetics { get; set; } = new();
 
+    /// <summary>The best grade caught of each fish, by item id (only Fine and better are kept): the trophy wall.</summary>
+    public Dictionary<string, CatchQuality> Trophies { get; set; } = new();
+
+    /// <summary>Seconds the hotspot has left (0 = none), and where it is in crops along the lake.</summary>
+    public double HotspotLeft { get; set; }
+    public double HotspotAt { get; set; }
+
+    /// <summary>Seconds of fishing until the next hotspot.</summary>
+    public double NextHotspotIn { get; set; } = Hotspots.MinGapSeconds;
+
+    /// <summary>Lake creatures landed, by creature id.</summary>
+    public Dictionary<string, long> Creatures { get; set; } = new();
+
     public long Catches { get; set; }
     public long Treasures { get; set; }
 
     public void Normalize()
     {
         Armour ??= new();
+        Creatures ??= new();
+        Trophies ??= new();
+        Parts ??= new();
+        if (!double.IsFinite(HotspotLeft) || HotspotLeft < 0 || HotspotLeft > Hotspots.Seconds) HotspotLeft = 0;
+        if (!double.IsFinite(HotspotAt) || HotspotAt < 0) HotspotAt = 0;
+        if (!double.IsFinite(NextHotspotIn) || NextHotspotIn < 0 || NextHotspotIn > Hotspots.MaxGapSeconds) NextHotspotIn = Hotspots.MinGapSeconds;
+        foreach (var key in Parts.Keys.ToList())
+        {
+            if (!RodParts.IsSlot(key) || Parts[key] <= 0) Parts.Remove(key);
+            else Parts[key] = Math.Min(Parts[key], RodParts.MaxTier);
+        }
+        foreach (var key in Trophies.Keys.ToList())
+            if (!Items.TryGet(key, out var fish) || fish.Kind != ItemKind.Fish
+                || Trophies[key] is <= CatchQuality.Normal or > CatchQuality.Record) Trophies.Remove(key);
+        foreach (var key in Creatures.Keys.ToList())
+            if (LakeCreatures.Find(key) is null || Creatures[key] <= 0) Creatures.Remove(key);
         BoatTrips ??= new();
         Caught ??= new();
         OwnedCosmetics ??= new();
@@ -398,4 +439,7 @@ public sealed class GameStats
     public long HandBreaks { get; set; }
     public long CoinsEarned { get; set; }
     public long ItemsCrafted { get; set; }
+
+    /// <summary>Coins spent reforging tools.</summary>
+    public long CoinsReforging { get; set; }
 }

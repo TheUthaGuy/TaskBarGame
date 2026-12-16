@@ -122,12 +122,22 @@ internal sealed class ScreenshotTour
             ("lilypad", 30, 80), ("clay", 22, 60), ("inksac", 18, 40), ("mackerel", 12, 30), ("seabass", 2, 3),
             ("waxedcanvas", 3, 9), ("brasshook", 2, 6), ("spool", 1, 4), ("riverpearl", 1, 1),
             ("tincan", 14, 25), ("soggyboot", 9, 18), ("tanglednet", 7, 12), ("brokenbottle", 5, 10),
-            ("wrigglerbait", 140, 0), ("glimmerbait", 25, 0),
+            ("wrigglerbait", 140, 0), ("glimmerbait", 25, 0), ("rumblebait", 20, 0),
+            ("lurkerhide", 3, 7), ("reedscale", 1, 2),
         })
         {
             state.Inventory[id] = held;
             if (caught > 0) fishing.Caught[id] = caught;
         }
+        foreach (var (crop, edge) in new[] { ("wheat", "lucky"), ("carrot", "sharp"), ("potato", "brisk") })
+            if (state.Tools.TryGetValue(crop, out var tool) && tool.Tier > 0) tool.Edge = edge;
+        fishing.Parts[RodParts.Hook] = 1;
+        fishing.Creatures["boglurker"] = 5;
+        fishing.Trophies["perch"] = CatchQuality.Prize;
+        fishing.Trophies["carp"] = CatchQuality.Fine;
+        fishing.Trophies["trout"] = CatchQuality.Record;
+        fishing.Trophies["pike"] = CatchQuality.Fine;
+        fishing.Creatures["reedserpent"] = 1;
 
         // Pets, pests and the weather: rain now, a thunderstorm on the way, a mouse and a frog out.
         state.Weather.Current = WeatherKind.Rain;
@@ -192,11 +202,36 @@ internal sealed class ScreenshotTour
         await NextPhase(AnglerPhase.Reeling, 0.45, TimeSpan.FromSeconds(5));
         SaveStrip("strip-lake-catch.png");
 
+        // A hotspot shimmering on the lake, with the bobber in it.
+        _host.Engine.StartHotspot(at: 9);
+        await NextPhase(AnglerPhase.Waiting, 0.3, TimeSpan.FromSeconds(20));
+        SaveStrip("strip-lake-hotspot.png");
+
+        // A lake creature on the line: a Reed Serpent rising out of Willow Lake, half beaten.
+        _host.Engine.NextCatchCreature = LakeCreatures.ReedSerpent;
+        await NextPhase(AnglerPhase.Fighting, 0.45, TimeSpan.FromSeconds(40));
+        SaveStrip("strip-lake-creature.png");
+        await NextPhase(AnglerPhase.Resting, 0.1, TimeSpan.FromSeconds(10));
+
         // Driftwood Cove, with Rusty Rowan on his jetty.
         _host.Engine.TravelTo(Places.DriftwoodCove.Id, out _);
         await Wait(0.5);
         await NextPhase(AnglerPhase.Waiting, 0.1, TimeSpan.FromSeconds(10));
         SaveStrip("strip-cove.png");
+
+        // A Harvest Fair contest part-way through (the Farming tab shows it), with a few ribbons won before.
+        var fair = _host.Engine.State.Fair;
+        fair.Ribbons = 7;
+        fair.Contests = 6;
+        fair.Medals[Medal.Gold] = 2;
+        fair.Medals[Medal.Silver] = 3;
+        fair.Stall[HarvestFair.RibbonSoil.Id] = 2;
+        _host.Engine.StartContest(_host.Engine.FieldCrop);
+        fair.Score = (_host.Engine.MedalMark(Medal.Silver) + _host.Engine.MedalMark(Medal.Gold)) / 2;
+        fair.SecondsLeft = 8 * 60 + 25;
+        _host.Engine.TravelTo(Places.Field, out _);
+        await Wait(1.5);
+        SaveStrip("strip-fair.png");
 
         _strip.TogglePanel();
         await Wait(0.8);
@@ -209,10 +244,10 @@ internal sealed class ScreenshotTour
             await Wait(0.5);
             SaveElement((FrameworkElement)panel.Content, $"panel-{tabs[i]}.png");
 
-            // The Fishing and Pets tabs are long: the bait and the junk shop (or the pets) in the middle, too.
-            if (tabs[i] is "fishing" or "pets" && panel.Tabs.SelectedContent is ScrollViewer middle)
+            // The Fishing, Pets and Upgrades tabs are long: the bait and the junk shop, the pets, and the whetstone in the middle, too.
+            if (tabs[i] is "fishing" or "pets" or "upgrades" && panel.Tabs.SelectedContent is ScrollViewer middle)
             {
-                middle.ScrollToVerticalOffset(middle.ScrollableHeight * (tabs[i] == "pets" ? 0.3 : 0.55));
+                middle.ScrollToVerticalOffset(middle.ScrollableHeight * (tabs[i] switch { "pets" => 0.3, "upgrades" => 0.36, _ => 0.55 }));
                 await Wait(0.4);
                 SaveElement((FrameworkElement)panel.Content, $"panel-{tabs[i]}-middle.png");
                 middle.ScrollToHome();

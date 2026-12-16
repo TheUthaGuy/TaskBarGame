@@ -102,6 +102,8 @@ public sealed partial class PanelViewModel : ObservableObject
         InitGarden();
         InitFishing();
         InitPets();
+        InitFair();
+        InitReforge();
         Refresh();
     }
 
@@ -361,6 +363,8 @@ public sealed partial class PanelViewModel : ObservableObject
         RefreshGarden();
         RefreshFishing();
         RefreshPets();
+        RefreshFair();
+        RefreshReforge();
     }
 
     private void RefreshField()

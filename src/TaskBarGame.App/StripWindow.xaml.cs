@@ -199,6 +199,7 @@ public partial class StripWindow : Window
         };
         Engine.Travelled += RequestLayout;
         _host.Angler.Caught += OnCaught;
+        _host.Angler.CreatureSurfaced += OnCreatureSurfaced;
         Engine.FishCollectionTierReached += OnFishCollectionTier;
         Engine.VisitorArrived += OnVisitorArrived;
         Engine.RareFound += OnRareFound;
@@ -207,6 +208,10 @@ public partial class StripWindow : Window
         Engine.PetLeveledUp += OnPetLeveledUp;
         Engine.PestAppeared += OnPestAppeared;
         Engine.PestSquashed += OnPestSquashed;
+        Engine.ContestStarted += OnContestStarted;
+        Engine.HotspotStarted += OnHotspotStarted;
+        Engine.ContestMedalReached += OnContestMedalReached;
+        Engine.ContestEnded += OnContestEnded;
     }
 
     /// <summary>The panel, if it's open.</summary>
@@ -391,6 +396,7 @@ public partial class StripWindow : Window
         hud.Children.Add(new Border { Height = Math.Max(0, (_stripHeight - _fontSize * 2.9) / 2 - _unit) });
         hud.Children.Add(coinRow);
         var levelsRow = new StackPanel { Orientation = Orientation.Horizontal };
+        levelsRow.Children.Add(BuildFairBadge());
         levelsRow.Children.Add(BuildWeatherIcon());
         levelsRow.Children.Add(_levelsText);
         hud.Children.Add(levelsRow);
@@ -887,6 +893,7 @@ public partial class StripWindow : Window
         _coinsText.Text = Format.Number(Engine.State.Coins);
         UpdateVisitorSpot();
         UpdateWeatherHud();
+        UpdateFairHud();
         // While a new version is waiting, say so under the coins (the panel's Settings tab has the button).
         var updater = _host.Updater;
         if (updater.State is UpdateState.Available or UpdateState.Installed && updater.Release is { } release)
@@ -1465,7 +1472,8 @@ public partial class StripWindow : Window
             ? $"Your farmer reeled in {Format.Number(report.Catches)} catches while you were away "
               + $"({Format.Duration(report.Away.TotalSeconds)}): +{Format.Number(report.FishCaught)} items, "
               + $"+{Format.Number((long)report.FishingXp)} Fishing XP"
-              + (report.Treasures > 0 ? $", {Format.Number(report.Treasures)} treasure." : ".")
+              + (report.Treasures > 0 ? $", {Format.Number(report.Treasures)} treasure" : "")
+              + (report.CreaturesLanded > 0 ? $", {Format.Number(report.CreaturesLanded)} lake creature{(report.CreaturesLanded == 1 ? "" : "s")} landed." : ".")
             : $"Your farmer broke {Format.Number(report.Breaks)} crops while you were away "
               + $"({Format.Duration(report.Away.TotalSeconds)}): +{Format.Number(report.Drops)} items, "
               + $"+{Format.Number((long)report.FarmingXp)} Farming XP.";

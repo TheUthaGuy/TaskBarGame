@@ -70,6 +70,7 @@ public sealed class SpriteCache
         ["glimmerbait"] = (0xFFF2D36B, 0xFFC99A2E),
         ["twinbait"] = (0xFF59C7EE, 0xFF2C7AA0),
         ["glowwormbait"] = (0xFF7FCF5A, 0xFF2E6B2E),
+        ["rumblebait"] = (0xFFB58AE8, 0xFF6E4597),
     };
 
     /// <summary>Each rod's colours (handle, handle dark, rod, reel), by tier.</summary>
@@ -101,7 +102,51 @@ public sealed class SpriteCache
             return Recolored(item.Sprite, item.Id, new Dictionary<char, uint> { ['A'] = bait.A, ['a'] = bait.a });
         if (TreatColours.TryGetValue(item.Id, out var treat))
             return Recolored(item.Sprite, item.Id, new Dictionary<char, uint> { ['A'] = treat.A, ['a'] = treat.a });
+        if (item.Kind == ItemKind.CreatureLoot)
+        {
+            // Creature drops are drawn in their own colour, with a darker shade and a lighter one.
+            uint main = 0xFF000000 | Convert.ToUInt32(item.ColorHex.TrimStart('#'), 16);
+            return Recolored(item.Sprite, item.Id, new Dictionary<char, uint>
+                { ['A'] = main, ['a'] = Shade(main, 0.6), ['E'] = Tint(main, 0.55) });
+        }
         return this[item.Sprite];
+    }
+
+    /// <summary>Each rod part tier's colours (main, dark, light). Tier 0 (not made yet) is shown faded.</summary>
+    private static readonly (uint A, uint a, uint E)[] RodPartColours =
+    {
+        (0xFF8A8A8A, 0xFF4A4A4A, 0xFFC8D0D8),
+        (0xFFC8D0D8, 0xFF6A7480, 0xFFFFFFFF), // tier 1: steel
+        (0xFF4AD9C8, 0xFF1A6A62, 0xFFD2F6FF), // tier 2: tide blue
+    };
+
+    /// <summary>A hook, line or sinker in its tier's colours.</summary>
+    public BitmapSource RodPartIcon(string slot, int tier)
+    {
+        tier = Math.Clamp(tier, 0, RodParts.MaxTier);
+        var c = RodPartColours[tier];
+        return Recolored("part_" + slot.ToLowerInvariant(), $"t{tier}",
+            new Dictionary<char, uint> { ['A'] = c.A, ['a'] = c.a, ['E'] = c.E }, faded: tier == 0);
+    }
+
+    /// <summary>A lake creature in its own colours (<paramref name="found"/> false = a dark outline).</summary>
+    public BitmapSource CreatureIcon(LakeCreatureDef creature, bool found = true)
+    {
+        var c = creature.Colours;
+        var image = Recolored(creature.Shape, creature.Id, new Dictionary<char, uint> { ['A'] = c.A, ['a'] = c.a, ['E'] = c.E, ['Z'] = c.Z });
+        return found ? image : Silhouette(image, "creature:" + creature.Id);
+    }
+
+    /// <summary>A colour made darker (0 = black, 1 = unchanged).</summary>
+    private static uint Shade(uint argb, double keep) => Mix(argb, 0xFF000000, keep);
+
+    /// <summary>A colour moved towards white (0 = unchanged, 1 = white).</summary>
+    private static uint Tint(uint argb, double towardsWhite) => Mix(argb, 0xFFFFFFFF, 1 - towardsWhite);
+
+    private static uint Mix(uint argb, uint other, double keep)
+    {
+        uint Channel(int shift) => (uint)Math.Round(((argb >> shift) & 0xFF) * keep + ((other >> shift) & 0xFF) * (1 - keep));
+        return 0xFF000000 | Channel(16) << 16 | Channel(8) << 8 | Channel(0);
     }
 
     // ------------------------------------------------------------------ pets, pests and the weather
@@ -192,6 +237,7 @@ public sealed class SpriteCache
         ["golden"] = (0xFFFFF0A0, 0xFFE8B923, 0xFFA87B16),
         ["wanderer"] = (0xFF59C7EE, 0xFF6E6E6E, 0xFF444444),
         ["beachcomber"] = (0xFFF5F1E6, 0xFF2A8A9A, 0xFF1A5A66),
+        ["showground"] = (0xFFF2C230, 0xFFC0392B, 0xFF7A1E16),
     };
 
     /// <summary>

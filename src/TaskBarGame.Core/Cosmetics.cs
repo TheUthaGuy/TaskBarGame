@@ -48,6 +48,7 @@ public static class Cosmetics
         new("meadow", CosmeticSlot.Outfit, "Meadow Green", "Break 1,000 crops by hand", e => (e.State.Stats.HandBreaks, 1_000)),
         new("twilight", CosmeticSlot.Outfit, "Twilight Purple", "Reach Garden Level 10", e => (e.GardenLevel, 10)),
         new("golden", CosmeticSlot.Outfit, "Golden Harvest", "Wear a full Verdant armour set", e => (e.FullSetTier, Armour.MaxTier)),
+        new("showground", CosmeticSlot.Outfit, "Showground Red", "Win 10 Gold medals at the Harvest Fair", e => (e.GoldMedals, 10)),
         Bought("wanderer", CosmeticSlot.Outfit, "Wanderer's Garb"),
         Traded("beachcomber", CosmeticSlot.Outfit, "Beachcomber Blue"),
     };

@@ -23,6 +23,7 @@ internal static class Describe
             UpgradeKind.Rod => $"{Rarities.Name(Rods.Rarity(tier))} rod: {Rods.Bonus(tier).Describe()}.",
             UpgradeKind.FishingArmour =>
                 $"{FishingArmour.Bonus(tier).Describe()} while fishing. Full {FishingArmour.SetName(tier)} set: {FishingArmour.SetBonus(tier).Describe()}.",
+            UpgradeKind.RodPart => $"{RodParts.Bonus(target, tier).Describe()}, on whatever rod you hold.",
             _ => Talismans.Bonus(Enum.Parse<TalismanFamily>(target), tier).Describe() + ".",
         };
     }
